@@ -144,6 +144,17 @@ nav a{flex-direction:row;gap:8px;font-size:15px}
 main{order:2;width:100%}
 .grid{grid-template-columns:repeat(3,1fr)}
 }
+.sk{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+.sk text{font-size:11px;fill:var(--ink)}.sk .mt{fill:var(--mut)}.sk .bs{font-size:15px;font-weight:700}
+.sk .pipe{stroke:var(--mut);stroke-width:4;fill:none;opacity:.5}
+.sk .pipe.on{stroke:var(--leaf);opacity:1;stroke-dasharray:6 6;animation:aliran 1s linear infinite}
+@keyframes aliran{to{stroke-dashoffset:-12}}
+.sk .pm,.sk .vl{fill:var(--card);stroke:var(--mut);stroke-width:2}
+.sk .pm.on,.sk .vl.on{fill:var(--leaf);stroke:var(--leaf)}
+.sk .tk2{fill:var(--bg);stroke:var(--teal);stroke-width:3}.sk .air{fill:var(--teal);opacity:.3}
+.sk .kb2{fill:var(--card);stroke:var(--line);stroke-width:1}
+.sk .tn{font-weight:700;fill:var(--leaf)}
+.sk.tak{opacity:.55;filter:grayscale(1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -192,6 +203,8 @@ main{order:2;width:100%}
 <section class="tab" data-tab="hmi" aria-label="HMI">
 <h2>HMI</h2>
 <div id="h-ban"></div>
+<div class="card" id="h-skema"></div>
+<div id="h-masa" class="mut" role="status"></div>
 <div id="h-tile" class="grid"></div>
 <h2>Output</h2><div id="h-lamp" class="lamps"></div>
 <h2>Carta 24 jam</h2>
@@ -253,7 +266,7 @@ kritikal:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.2 12.8l-1.4 1.4-2.8-2.
 info:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>',
 neutral:'<circle cx="12" cy="12" r="6"/>'};
 const chip=(lv,txt)=>'<span class="chip l-'+esc(lv)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(ICO[lv]||ICO.neutral)+'</svg>'+esc(txt==null?LBL[lv]:txt)+'</span>';
-const S={meta:null,hmi:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[]};
+const S={meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[]};
 const U={fil:'Semua',v2m:'pro',got:0,db:undefined,admin:false,oleh:'Arif',uid:null,emel:'',rec:false,draf:{},topeng:{}};
 
 /* ---- toast + dialog ---- */
@@ -431,9 +444,53 @@ it.sort((a,b)=>a.d-b.d);if(!it.length)return kosong('Takde milestone atau due');
 it.forEach(x=>{const k=BULAN[x.d.getMonth()]+' '+x.d.getFullYear();if(k!==m){m=k;s+='<div class="mon">'+esc(k)+'</div>'}s+='<div style="padding:3px 0">'+dm(x.d)+' · '+esc(x.p||'–')+' · '+esc(x.t)+' · <span class="mut">'+esc(x.s)+'</span></div>'});return s});
 R('p-tim',()=>TIM.map(([n,r])=>{const o=S.tiket.filter(t=>t.pemilik===n&&tiketOpen(t)),d=o.filter(t=>t.status==='doing');return '<div class="card"><b>'+esc(n)+'</b> <span class="mut">'+esc(r)+'</span><div>'+o.length+' tiket terbuka</div>'+(d.length?'<div class="mut">Tengah buat: '+d.map(t=>esc(tkey(t))+' '+esc(t.tajuk)).join('; ')+'</div>':'')+'</div>'}).join(''))};
 
+/* ---- skematik HMI view-only (v0.4): TIADA butang, TIADA kawalan, TIADA fetch ke gateway ---- */
+const hh=s=>{const d=new Date(s);return isNaN(d)?'–':pad(d.getHours())+':'+pad(d.getMinutes())};
+const hhmmss=s=>{const d=new Date(s);return isNaN(d)?'–':pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+const hmiNow=()=>{/* pilih sumber: hmi/live kalau segar + comm_ok, kalau tak fallback hmi/snapshot (kelabu) */
+const L=S.live,j=L&&jamLepas(L.masa);
+if(L&&L.comm_ok!==false&&j!=null&&j*60<=5)return {d:L,live:true,masa:L.masa};
+const sn=S.hmi;return {d:sn||{},live:false,masa:sn&&sn.masa||(L&&L.masa)||null}};
+const skema=()=>{
+const x=hmiNow(),d=x.d,o=d.output||{},on=k=>x.live&&o[k]===true,c=k=>on(k)?' on':'';
+const pm=(k,cx,cy,l1,l2)=>'<circle class="pm'+c(k)+'" cx="'+cx+'" cy="'+cy+'" r="11"><title>'+esc(l1)+' '+(on(k)?'ON':'OFF')+'</title></circle><path d="M'+(cx-4)+' '+(cy-5)+'L'+(cx+6)+' '+cy+'L'+(cx-4)+' '+(cy+5)+'Z" style="fill:'+(on(k)?'#fff':'var(--mut)')+'"/><text x="'+(cx-18)+'" y="'+(cy-1)+'" text-anchor="end">'+esc(l1)+'</text><text x="'+(cx-18)+'" y="'+(cy+11)+'" text-anchor="end" class="'+(on(k)?'tn':'mt')+'">'+(x.live?(on(k)?'ON':'OFF'):'–')+'</text>';
+const vl=(k,cx,cy)=>'<path class="vl'+c(k)+'" d="M'+(cx-8)+' '+(cy-7)+'L'+(cx+8)+' '+(cy+7)+'V'+(cy-7)+'L'+(cx-8)+' '+(cy+7)+'Z"/>';
+const kt=(bx,l,v,sa)=>'<rect class="kb2" x="'+bx+'" y="238" width="112" height="54" rx="8"/><text x="'+(bx+8)+'" y="254" class="mt">'+l+'</text><text x="'+(bx+8)+'" y="274" class="bs">'+v+'</text><text x="'+(bx+8)+'" y="287" class="mt">'+sa+'</text>';
+const ok=x.live||d.ec!=null;
+let s='<svg class="sk'+(x.live?'':' tak')+'" viewBox="0 0 360 300" role="img" aria-label="Skematik tangki, pam dos, injap dan pam sirkulasi (tengok ja)">';
+/* paip + tangki */
+s+='<path class="pipe'+c('y2')+'" d="M180 6V60"/><path class="pipe'+c('y3')+'" d="M180 198V232"/>';
+s+=[['y0',92],['y1',118],['y4',144],['y5',170]].map(a=>'<path class="pipe'+c(a[0])+'" d="M90 '+a[1]+'H130"/>').join('');
+s+='<path class="pipe'+c('y6')+'" d="M230 120H262"/><path class="pipe'+c('y6')+'" d="M284 120H300"/>';
+s+='<rect class="tk2" x="130" y="58" width="100" height="140" rx="6"/>';
+/* paras air ikut level_l / kapasiti (D3318 / D1300); takdak data = hiasan pudar */
+{const kp=num(d.kapasiti_l)||20,lv=num(d.level_l),f=lv==null?0.6:Math.max(0,Math.min(1,lv/kp)),ah=Math.round(134*f);
+s+='<rect class="air" x="133" y="'+(195-ah)+'" width="94" height="'+ah+'" rx="4"'+(lv==null?' style="opacity:.35"':'')+'/>';
+[['low_l','LOW'],['high_l','HIGH']].forEach(([k,t])=>{const v=num(d[k]);if(v==null||!kp)return;const yy=Math.round(195-134*Math.max(0,Math.min(1,v/kp)));
+s+='<path d="M133 '+yy+'H227" style="stroke:var(--mut);stroke-dasharray:4 3;fill:none"/><text x="226" y="'+(yy-3)+'" text-anchor="end" class="mt">'+t+' '+esc(fx(v,0))+' L</text>'})}
+s+='<text x="180" y="72" text-anchor="middle" class="mt">TANGKI</text><text x="180" y="86" text-anchor="middle" class="mt">'+(d.level_kod!=null?'Paras kod '+esc(d.level_kod):'Paras –')+(d.level_l!=null?' · '+esc(fx(d.level_l,1))+' L':'')+'</text>';
+/* injap isi + buang */
+s+=vl('y2',180,34)+'<text x="196" y="30">Isi Y2 '+(x.live?(on('y2')?'ON':'OFF'):'–')+'</text>';
+s+=vl('y3',180,215)+'<text x="196" y="219">Buang Y3 '+(x.live?(on('y3')?'ON':'OFF'):'–')+'</text>';
+/* pam dos */
+s+=pm('y0',78,92,'pH− Y0')+pm('y1',78,118,'pH+ Y1')+pm('y4',78,144,'A Y4')+pm('y5',78,170,'B Y5');
+/* sirkulasi */
+s+='<circle class="pm'+c('y6')+'" cx="273" cy="120" r="11"><title>Pam sirkulasi Y6 '+(on('y6')?'ON':'OFF')+'</title></circle><path d="M269 115L279 120L269 125Z" style="fill:'+(on('y6')?'#fff':'var(--mut)')+'"/><text x="273" y="146" text-anchor="middle">Edar Y6</text><text x="273" y="158" text-anchor="middle" class="'+(on('y6')?'tn':'mt')+'">'+(x.live?(on('y6')?'ON':'OFF'):'–')+'</text>';
+s+='<rect class="kb2" x="300" y="96" width="56" height="48" rx="6"/><text x="328" y="117" text-anchor="middle">Set</text><text x="328" y="131" text-anchor="middle">hidro</text>';
+/* bacaan */
+s+=kt(4,'EC mS/cm',fx(d.ec,2),'sasaran '+fx(d.sasaran_ec,2))+kt(124,'pH',fx(d.ph,2),'sasaran '+fx(d.sasaran_ph,1))+kt(244,'Suhu °C',fx(d.suhu,1),'');
+s+='</svg>';
+const st=[chip('neutral','Mod '+(d.mode||'–')),chip('neutral','State '+(d.state==null?'–':d.state)),d.alarm_aktif?chip('kritikal','Alarm '+(d.alarm==null?'–':d.alarm)):chip(ok?'ok':'neutral','Alarm '+(d.alarm_aktif===false?'tiada':'–'))];
+if(!x.live)st.unshift(chip('amaran','Tak live (bacaan '+(x.masa?hh(x.masa):'–')+')'));
+return s+'<div class="row" style="margin-top:8px">'+st.join('')+'</div>'};
+const masaBacaan=()=>{const el=$('h-masa');if(!el)return;const x=hmiNow();const j=x.masa?jamLepas(x.masa):null;
+el.textContent='Bacaan '+(x.masa?hhmmss(x.masa):'–')+' · '+(j==null?'–':umurTxt(j))+(x.live?'':' · tak live')};
+setInterval(()=>{try{masaBacaan();if(!document.hidden)R('h-skema',()=>skema())}catch(e){}},30000);
+
 const renderHmi=()=>{
 const h=S.hmi;
-R('h-ban',()=>{const j=jamLepas(h&&h.masa||S.meta&&S.meta.dijana);return '<div class="bnr'+(j!=null&&j>1?'':' ok')+'">Pantau ja. Data dari Acer, sync tiap 15 min. Nak kawal: Weintek kat rig, atau web HMI atas Acer (127.0.0.1:8093).<br><b>Umur data: '+esc(umurTxt(j))+'</b>'+(j!=null&&j>1?' '+chip('amaran','Data lapuk'):'')+'</div>'});
+R('h-ban',()=>{const j=jamLepas(h&&h.masa||S.meta&&S.meta.dijana);return '<div class="bnr'+(j!=null&&j>1?'':' ok')+'">Pantau ja. Nak kawal: Weintek kat rig.<br><b>Data harian (carta + tile): '+esc(umurTxt(j))+'</b>'+(j!=null&&j>1?' '+chip('amaran','Data lapuk'):'')+'</div>'});
+R('h-skema',()=>skema());masaBacaan();
 R('h-tile',()=>{if(!h)return kosong('Data belum sampai');
 const t=(l,v,s)=>'<div class="card tile"><div class="l mut">'+l+'</div><div class="big">'+v+'</div><div class="mut">'+s+'</div></div>';
 return t('EC (mS/cm)',fx(h.ec,2),'sasaran '+fx(h.sasaran_ec,2))+t('pH',fx(h.ph,2),'sasaran '+fx(h.sasaran_ph,1))+t('Suhu ayaq (°C)',fx(h.suhu,1),'&nbsp;')+t('Mod',esc(h.mode||'–'),'bacaan '+esc(h.masa?fm(h.masa):'–'))+t('State D500',esc(h.state==null?'–':h.state),'&nbsp;')+t('Alarm',esc(h.alarm==null?'–':h.alarm),h.alarm_aktif?'aktif':'tak aktif')+t('Level kod',esc(h.level_kod==null?'–':h.level_kod),'&nbsp;')});
@@ -687,7 +744,7 @@ if(error){amsg(rangkai(error)?'Tak dapat sambung. Cuba lagi.':'Tak dapat tukar: 
 U.rec=false;toast('Password dah ditukar');const r=await sb.auth.getSession();if(r.data&&r.data.session)masuk(r.data.session);else tunjukAuth('login')}})});
 
 const reset=()=>{if(U.db){try{U.db.tutup()}catch(e){}}U.db=undefined;U.got=0;U.late=false;U.uid=null;U.admin=false;
-Object.assign(S,{meta:null,hmi:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[]});
+Object.assign(S,{meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[]});
 U.draf={};U.topeng={};$('btn-notif').hidden=true;
 clearTimeout(tmKosong);closeDlg()};
 const keluarUi=()=>{reset();tunjukAuth('login')};
@@ -710,7 +767,7 @@ U.db=db;U.got=0;U.late=false;renderBanner();
 const sub=(ref,fn)=>{try{ref.onSnapshot(s=>{try{U.got++;fn(s)}catch(e){}render()},()=>{})}catch(e){}};
 const kol=(n,k)=>sub(db.collection(n),s=>{S[k]=s.docs.map(d=>Object.assign({id:d.id},JSON.parse(JSON.stringify(d.data()||{}))))});
 const dok=(p,k)=>sub(db.doc(p),s=>{S[k]=s.exists?JSON.parse(JSON.stringify(s.data())):null});
-dok('meta/sync','meta');dok('hmi/snapshot','hmi');dok('pelan/semasa','pelan');dok('perjalanan/v1','v1');dok('v2/fasa','v2');
+dok('meta/sync','meta');dok('hmi/snapshot','hmi');dok('hmi/live','live');dok('pelan/semasa','pelan');dok('perjalanan/v1','v1');dok('v2/fasa','v2');
 kol('trend','trend');kol('kamera','kamera');kol('tiket','tiket');kol('milestone','milestone');kol('keputusan','keputusan');kol('aktiviti','aktiviti');kol('release','release');kol('catatan','catatan');
 tmKosong=setTimeout(()=>{if(!U.got){U.late=true;renderBanner()}},10000)};
 

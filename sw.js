@@ -1,5 +1,5 @@
-/* Service worker VEMS. Cache 'vems-v2'. Naik versi nama cache bila ubah senarai precache. */
-const CACHE = 'vems-v2';
+/* Service worker VEMS. Cache 'vems-v3'. Naik versi nama cache bila ubah senarai precache. */
+const CACHE = 'vems-v3';
 const SB_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js';
 const PRECACHE = ['./', 'index.html', 'config.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', SB_JS];
