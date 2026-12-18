@@ -140,6 +140,25 @@ th{color:var(--mut);font-weight:600}
 .lh .lh-b li{border-top:0;padding:4px 0;overflow-wrap:anywhere}.lh .lh-k{margin:0 0 10px;padding-left:22px}.lh .lh-k li{border-top:0;padding:3px 0;overflow-wrap:anywhere}
 .lh-d summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
 .lh-t{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 8px}.lh-t th,.lh-t td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.lh-t th{color:var(--mut);font-weight:600}
+/* ---- analisis v4 ---- */
+.v4 label{display:block;margin:0 0 4px}.v4 select{min-height:44px;margin:0 0 6px}.v4 h3{margin:18px 0 8px}.v4 h4{margin:10px 0 6px;font-size:15px}
+.v4-sb{font-weight:600;font-size:15px;margin-top:4px;overflow-wrap:anywhere}
+.v4-fl{list-style:none;margin:0;padding:0}.v4f{border-left:6px solid var(--c,var(--mut));margin:0 0 10px;padding:12px}
+.v4f dl,.v4-gl{margin:6px 0 8px}.v4f dt,.v4-gl dt{font-size:13px;color:var(--mut);font-weight:700;margin-top:6px}.v4f dd,.v4-gl dd{margin:0;overflow-wrap:anywhere}
+.v4k{border-left:6px solid var(--c,var(--mut));margin:0 0 12px;padding:14px 12px}.v4k header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.v4k h3{margin:0;font-size:17px}
+.v4-n{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:38px;line-height:1.1;margin:8px 0 4px}.v4-n small{font-size:14px;font-weight:600;color:var(--mut)}
+.v4-b{list-style:none;margin:0 0 8px;padding:0}.v4-b li{padding:3px 0;overflow-wrap:anywhere}
+.v4-sp{display:block;width:100%;height:44px;background:color-mix(in srgb,var(--c,var(--mut)) 8%,transparent);border-radius:6px}.v4-ln{fill:none;stroke:var(--teal);stroke-width:2;vector-effect:non-scaling-stroke}.v4-ref{stroke:var(--mut);stroke-dasharray:4 3;stroke-width:1;vector-effect:non-scaling-stroke}.v4-dot{fill:var(--teal)}
+.v4-lab{font-size:13px;margin:2px 0 8px}
+.v4-bars div{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;margin:4px 0}.v4-bars i{display:block;height:12px;border-radius:6px;background:var(--teal)}.v4-bars b{font-size:13px}
+.v4-bk{color:color-mix(in srgb,var(--ok) 65%,var(--ink));font-weight:600}.v4-bur{color:color-mix(in srgb,var(--kritikal) 75%,var(--ink));font-weight:600}
+.v4-m,.v4-r,.v4-t,.v4-y{margin:6px 0;overflow-wrap:anywhere}.v4-y{font-size:13px}
+.v4-pt{min-height:44px;min-width:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--teal);font-weight:600;font-size:14px}
+.v4-rj{display:block;width:100%;height:auto}.v4-kt{fill:var(--bg);stroke:var(--line);stroke-width:1.5}.v4-kx{fill:var(--ink);font:700 11px system-ui,sans-serif}.v4-at{fill:var(--ink);font:11px system-ui,sans-serif}
+.v4-lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px}
+.v4g{border-left:6px solid var(--c,var(--mut));margin:0 0 10px}.v4g-kritikal{--c:var(--kritikal)}.v4g-penting{--c:var(--amaran)}.v4g-pantau{--c:var(--info)}.v4g ul{list-style:none;margin:0;padding:0}.v4g li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.v4g li:first-child{border-top:0}.v4g h4{margin:0 0 4px}
+.v4 .lh-t{table-layout:fixed;width:100%}.v4 .lh-t td,.v4 .lh-t th{vertical-align:top;overflow-wrap:anywhere;word-break:break-word}.v4 .lh-t th:first-child{width:32%}.v4 .lh-t .chip{max-width:100%;flex-wrap:wrap}.v4 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+@media(min-width:900px){.v4{max-width:760px}}
 .mini{min-height:44px;font-size:14px}
 pre.wa{white-space:pre-wrap;word-break:break-word;background:var(--card);border-radius:10px;padding:12px;font:14px/1.5 system-ui,sans-serif;margin:8px 0}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
@@ -240,7 +259,9 @@ main{order:2;width:100%}
 </section>
 
 <section class="tab" data-tab="laporan" aria-label="Laporan">
-<h2>Laporan harian</h2>
+<h2>Analisis hari ni</h2>
+<div id="lv4-isi"></div>
+<h2>Laporan harian (butiran + cadangan setpoint)</h2>
 <div id="lh-isi"></div>
 <h2>Laporan mingguan</h2>
 <div id="l-isi"></div>
@@ -667,6 +688,60 @@ toast('Gambar ditambah');U.logTunda=0;renderLog()}catch(e){say('');toast('Tak da
 
 /* ---- laporan harian (#laporan): data dari vems_laporan.py (laporan_harian/YYYYMMDD) ---- */
 const LH_TAHAP={amaran:['l-amaran','Amaran'],ok:['l-ok','OK'],info:['l-info','Info']};
+/* ---- cadangan setpoint (v0.6): admin ja boleh Lulus (tulis perintah/setpoint) atau Tolak (tulis keputusan_cadangan) ---- */
+const SP_TUNGGU_MIN=2;/* sama macam ACK: tak jawab lepas 2 min */
+/* EC dalam mS (0.5 → 0.6 mS), pH 2 titik perpuluhan */
+const spNilai=(p,v)=>{const n=num(v);if(n==null)return '–';return p==='ph'?fx(n,2):String(Math.round(n*100)/100)};
+const spLabel=(p,a,b)=>p==='ph'?'pH '+spNilai(p,a)+' → '+spNilai(p,b):'EC '+spNilai(p,a)+' → '+spNilai(p,b)+' mS';
+const spMinit=()=>{const a=S.sp,d=a&&a.minta_masa?new Date(a.minta_masa):null;return d&&!isNaN(d)?(Date.now()-d.getTime())/6e4:null};
+/* satu perintah/setpoint ja dalam DB: kunci semua butang Lulus selagi status baru < 2 min */
+const spKunci=()=>{const a=S.sp,m=spMinit();return !!(a&&a.status==='baru'&&m!=null&&m<SP_TUNGGU_MIN)};
+const spLayak=c=>{const s=c&&c.setpoint;return !!(c&&c.jenis==='setpoint'&&s&&!s.tahan_jadual&&(s.param==='ec'||s.param==='ph')&&num(s.nilai_lama)!=null&&num(s.nilai_baru)!=null&&num(s.nilai_baru)!==num(s.nilai_lama))};
+/* status perintah untuk cadangan ni ja (padan hari + kod) */
+const spStatus=(hari,kod)=>{const a=S.sp;if(!a||String(a.hari)!==String(hari)||a.kod!==kod)return null;const m=spMinit(),p=a.param;
+if(a.status==='baru')return m!=null&&m<SP_TUNGGU_MIN?{t:'Hantar… tunggu Acer jawab',lv:'info',aktif:true}:{t:'Acer tak jawab (lebih '+SP_TUNGGU_MIN+' min). Cuba lagi atau semak Acer.',lv:'amaran',aktif:false};
+if(a.status==='siap'){const h=a.hasil;return {t:'Siap: '+(h&&typeof h==='object'&&('lama' in h)?spNilai(p,h.lama)+' → '+spNilai(p,h.baru):(hasilTxt(h)||'–')),lv:'ok',aktif:true}}
+if(a.status==='tolak')return {t:'Ditolak: '+(hasilTxt(a.hasil)||'–'),lv:'serius',aktif:false};
+if(a.status==='dipulih')return {t:'Dipulih: '+(hasilTxt(a.hasil)||'nilai lama ditulis balik'),lv:'amaran',aktif:true};
+/* penjaga gagal tulis balik nilai lama: kena check PLC sendiri */
+if(a.status==='pulih_gagal')return {t:'PULIH GAGAL: '+(hasilTxt(a.hasil)||'tulis balik gagal')+'. Check PLC.',lv:'serius',aktif:true};
+return null};
+const spKeputusan=(hari,kod)=>{const r=(S.kc||[]).find(x=>String(x.id)===String(hari));return r&&r[kod]&&typeof r[kod]==='object'?r[kod]:null};
+const cadHtml=(hari,d)=>{const L=Array.isArray(d&&d.cadangan)?d.cadangan:[];
+if(!L.length)return '<h3>Cadangan</h3>'+kosong('Takdak cadangan hari ni');
+let h='<h3>Cadangan</h3><ul class="lh-c">';
+L.forEach(c=>{const kod=c.kod,s=c.setpoint,st=spStatus(hari,kod),kp=spKeputusan(hari,kod);
+h+='<li data-kod="'+esc(kod)+'"><b>'+esc(kod||'–')+'</b> <span class="chip '+(c.jenis==='setpoint'?'l-amaran':'l-info')+'">'+esc(c.jenis==='setpoint'?'Setpoint':'Fizikal')+'</span> '+esc(c.apa||'');
+if(c.sebab)h+='<div class="mut">Sebab: '+esc(c.sebab)+'</div>';
+if(c.keyakinan||c.perlu_lulus)h+='<div class="mut">'+(c.keyakinan?'Keyakinan: '+esc(c.keyakinan):'')+(c.keyakinan&&c.perlu_lulus?' · ':'')+(c.perlu_lulus?'Perlu lulus Arif':'')+'</div>';
+if(c.jenis==='setpoint'&&s&&(s.param==='ec'||s.param==='ph'))h+='<div class="sp-n"><b>'+esc(spLabel(s.param,s.nilai_lama,s.nilai_baru))+'</b></div>';
+if(c.jenis==='setpoint'&&s&&s.tahan_jadual)h+='<div class="mut sp-tahan">tahan jadual: belum boleh lulus dari VEMS (v0.7)</div>';
+else if(spLayak(c)){
+ if(kp)h+='<div class="row" style="margin-top:6px">'+chip(kp.keputusan==='tolak'?'serius':'ok','Keputusan: '+(kp.keputusan==='tolak'?'Ditolak':String(kp.keputusan))+(kp.oleh?' oleh '+kp.oleh:''))+'</div>';
+ else if(U.admin&&!(st&&st.aktif))h+='<div class="row" style="margin-top:6px"><button type="button" class="pri" data-act="splulus" data-hari="'+esc(hari)+'" data-kod="'+esc(kod)+'"'+(spKunci()?' disabled':'')+'>Lulus</button><button type="button" data-act="sptolak" data-hari="'+esc(hari)+'" data-kod="'+esc(kod)+'">Tolak</button></div>'}
+if(st)h+='<div class="row sp-s" style="margin-top:6px">'+chip(st.lv,st.t)+'</div>';
+h+='</li>'});
+return h+'</ul>'};
+const renderCad=()=>{const el=$('lh-cad');if(!el)return;const y=U.cadHari,d=(S.harian||[]).find(x=>x.id===y);if(d)el.innerHTML=cadHtml(y,d)};
+const spCari=(hari,kod)=>{const d=(S.harian||[]).find(x=>String(x.id)===String(hari));return d&&Array.isArray(d.cadangan)?d.cadangan.find(c=>c.kod===kod):null};
+const spSahkan=(hari,kod)=>{if(!U.admin)return;const c=spCari(hari,kod);if(!spLayak(c)){toast('Cadangan ni tak boleh dilulus');return}
+if(spKunci()){toast('Perintah tadi tengah tunggu jawapan');return}
+const s=c.setpoint;U.spPilih={hari,kod};
+showDlg('<h3>Lulus cadangan '+esc(kod)+'</h3><p><b>'+esc(spLabel(s.param,s.nilai_lama,s.nilai_baru))+'</b></p><p>Sebab: '+esc(c.sebab||'–')+'</p><p>Acer akan sahkan had dan tulis ke PLC. Kalau ada alarm dalam 2 jam, nilai lama dipulih sendiri.</p><div class="row"><button type="button" class="pri" data-act="spya">OK, lulus</button><button type="button" data-act="tutup">Batal</button></div>')};
+const spHantar=async()=>{if(!U.admin||!U.db)return;closeDlg();const q=U.spPilih;if(!q)return;const c=spCari(q.hari,q.kod);if(!spLayak(c))return;
+if(spKunci()){toast('Perintah tadi tengah tunggu jawapan');return}
+const s=c.setpoint,id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2);
+const o={id,kod:q.kod,hari:q.hari,param:s.param,nilai_lama:num(s.nilai_lama),nilai_baru:num(s.nilai_baru),oleh:U.emel,minta_masa:new Date().toISOString(),status:'baru'};
+/* tulis HANYA perintah/setpoint. Penjaga di Acer yang sahkan had dan tulis PLC. */
+await U.db.doc('perintah/setpoint').set(o);
+S.sp=o;U.spPilih=null;renderCad();toast('Perintah Lulus dihantar')};
+const spTolak=async(hari,kod)=>{if(!U.admin||!U.db)return;const c=spCari(hari,kod);if(!spLayak(c))return;
+const k={keputusan:'tolak',oleh:U.emel,masa:new Date().toISOString()};
+/* tulis keputusan_cadangan/<hari> ja (merge). Takdak kesan PLC. */
+await U.db.doc('keputusan_cadangan/'+hari).update({[kod]:k});
+const r=(S.kc||[]).find(x=>String(x.id)===String(hari));if(r)r[kod]=k;else(S.kc=S.kc||[]).push({id:String(hari),[kod]:k});
+renderCad();toast('Cadangan ditolak')};
+setInterval(()=>{try{if(!document.hidden&&S.sp&&S.sp.status==='baru')renderCad()}catch(e){}},10000);
 const renderLapHarian=()=>R('lh-isi',el=>{const L=(S.harian||[]).slice().sort((a,b)=>String(b.id).localeCompare(String(a.id)));
 if(!L.length)return kosong('Belum ada laporan harian (siap pukul 5 petang)');
 const y=L.some(x=>x.id===U.lapHari)?U.lapHari:L[0].id,d=L.find(x=>x.id===y),p=d.plc||{},c=d.cahaya||{},pd0=pd(y);
@@ -691,6 +766,7 @@ let h='<div class="lh"><label for="lh-pilih">Tarikh</label><select id="lh-pilih"
 if(rk.tajuk)h+='<div class="lh-st '+wn+'" role="status">'+esc(rk.tajuk)+'</div>';
 if(bl.length)h+='<ul class="lh-b">'+bl.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>';
 if(kb.length)h+='<h3>Kena buat</h3><ol class="lh-k">'+kb.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ol>';
+U.cadHari=y;h+='<div id="lh-cad" class="card">'+cadHtml(y,d)+'</div>';
 h+='<div class="tg">'+
 t('Air dalam tangki',num(ab.paras_akhir_l)==null?'–':esc(fx(ab.paras_akhir_l,1))+' L','min '+esc(fx(ab.paras_min_l,1))+' · max '+esc(fx(ab.paras_max_l,1))+' L')+
 t('Baja A+B',mlJ!=null?esc(fx(mlJ,0))+' mL':sdJ!=null?esc(fx(sdJ,0))+' s':'–',(mlJ==null&&sdJ!=null?'mL belum ada · ':'')+abSub)+
@@ -703,6 +779,201 @@ t('Mod AUTO',num(mp.AUTO)!=null?fx(mp.AUTO,0)+' %':'–',p.auto_mula?'mula '+esc
 h+='<details class="card lh-d"><summary>Butiran penuh</summary>'+dt+'</details>'+
 '<div class="card"><h3>Graf EC · pH · suhu · cahaya</h3>'+(d.graf?'<img data-p="'+esc(d.graf)+'" alt="Graf harian '+dm(pd0)+'" loading="lazy">':kosong('Takde graf'))+'</div>'+
 '<div class="card"><h3>Pokok'+(d.pokok&&d.pokok.masa?' · '+esc(d.pokok.masa):'')+(d.pokok&&num(d.pokok.peratus_hijau_median)!=null?' · hijau '+fx(d.pokok.peratus_hijau_median,1)+' %':'')+'</h3>'+(d.pokok_gambar?'<img data-p="'+esc(d.pokok_gambar)+'" alt="Gambar pokok '+dm(pd0)+'" loading="lazy">':kosong('Takde gambar pokok'))+'</div></div>';
+el.innerHTML=h;lazy(el)});
+
+/* ---- Analisis v4 (#lv4-isi): halaman petani faham. Kad ikut topik, rajah sebab-akibat, tindakan ikut keutamaan ----
+   Semua nombor dari JSON laporan v3 (laporan_harian/<hari>). Data takdak = tulis "belum boleh tentukan", jangan reka nombor. */
+const V4NAMA={ok:'Baik',amaran:'Perlu perhatian',kritikal:'Kritikal',neutral:'Belum pasti'};
+const V4KOD={merah:'kritikal',kuning:'amaran',hijau:'ok'};
+const V4RANK=['neutral','ok','amaran','kritikal'];
+const V4WARNA={ok:'#0aac23',amaran:'#fbb315',kritikal:'#dc3c3d',neutral:'#8a9a9c'};
+const BT='belum boleh tentukan';
+const v4Teruk=(a,b)=>V4RANK.indexOf(a)>=V4RANK.indexOf(b)?a:b;
+const v4Band=b=>b==null?'neutral':b>=85?'ok':b>=60?'amaran':'kritikal';
+const v4Jumlah=a=>a.reduce((s,x)=>s+(num(x)||0),0);
+const v4Prev=y=>{const dd=pd(y);if(!dd)return null;const k=ymd(addD(dd,-1));return (S.harian||[]).find(x=>String(x.id)===k)||null};
+/* carta garisan kecik: nilai kosong (null) putuskan garisan; ref = garis putus sasaran */
+const v4Spark=(vs,ref,lab)=>{const p=vs.map(num),v=p.filter(x=>x!=null);
+if(v.length<2)return '<p class="mut v4-lab">Carta '+BT+': data kurang</p>';
+const w=300,h=44;let lo=Math.min(...v),hi=Math.max(...v);if(ref!=null){lo=Math.min(lo,ref);hi=Math.max(hi,ref)}if(hi===lo){hi+=1;lo-=1}
+const X=i=>2+i*(w-4)/(p.length-1),Y=x=>h-3-(x-lo)*(h-6)/(hi-lo),seg=[];let cur=[];
+p.forEach((x,i)=>{if(x==null){if(cur.length)seg.push(cur);cur=[]}else cur.push([X(i).toFixed(1),Y(x).toFixed(1)])});if(cur.length)seg.push(cur);
+return '<svg class="v4-sp" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" role="img" aria-label="'+esc(lab)+'">'+(ref!=null?'<line x1="0" x2="'+w+'" y1="'+Y(ref).toFixed(1)+'" y2="'+Y(ref).toFixed(1)+'" class="v4-ref"/>':'')+
+seg.map(s=>s.length>1?'<polyline points="'+s.map(z=>z.join(',')).join(' ')+'" class="v4-ln"/>':'<circle cx="'+s[0][0]+'" cy="'+s[0][1]+'" r="2" class="v4-dot"/>').join('')+'</svg><div class="mut v4-lab">'+esc(lab)+' · min '+fx(lo,2)+' max '+fx(hi,2)+'</div>'};
+const v4Bar=(r,u)=>{const m=Math.max(1e-9,...r.map(x=>num(x[1])||0));
+return '<div class="v4-bars">'+r.map(x=>{const v=num(x[1]);return '<div><span>'+esc(x[0])+'</span><i style="width:'+(v==null?0:Math.round(v/m*100))+'%"></i><b>'+(v==null?'–':fx(v,2))+' '+esc(u)+'</b></div>'}).join('')+'</div>'};
+/* anak panah trend vs semalam. baik = arah yang elok ('turun'/'naik'), null = neutral */
+const v4Trend=(now,prev,dp,u,baik)=>{const a=num(now),b=num(prev);
+if(a==null||b==null)return '<span class="mut">Semalam: belum ada data untuk banding</span>';
+const d=a-b;if(Math.abs(d)<Math.pow(10,-dp)/2)return '<span class="mut">▬ Sama macam semalam ('+fx(b,dp)+(u?' '+esc(u):'')+')</span>';
+const naik=d>0,elok=baik==null?null:(naik?baik==='naik':baik==='turun');
+return '<span class="'+(elok==null?'mut':elok?'v4-bk':'v4-bur')+'">'+(naik?'▲ naik ':'▼ turun ')+fx(Math.abs(d),dp)+' berbanding semalam ('+fx(b,dp)+(u?' '+esc(u):'')+')</span>'};
+const v4Kad=(id,tajuk,lv,besar,unit,baris,carta,maksud,kaitan,tindak,yakin)=>'<article class="card v4k l-'+lv+'" id="'+id+'"><header><h3>'+esc(tajuk)+'</h3>'+chip(lv,V4NAMA[lv])+'</header>'+
+'<div class="v4-n">'+besar+'<small> '+esc(unit)+'</small></div><ul class="v4-b">'+baris.filter(Boolean).map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(carta||'')+
+'<p class="v4-m"><b>Maksudnya:</b> '+esc(maksud)+'</p>'+(kaitan.length?'<p class="v4-r"><b>Kaitan dengan:</b> '+kaitan.map(k=>'<button type="button" class="v4-pt" data-act="v4gol" data-t="'+k[0]+'">'+esc(k[1])+'</button>').join(' ')+'</p>':'')+
+'<p class="v4-t"><b>Tindakan:</b> '+esc(tindak)+'</p>'+(yakin?'<p class="mut v4-y">Keyakinan: '+esc(yakin)+'</p>':'')+'</article>';
+/* rajah sebab-akibat: satu baris satu hubungan. s = [kotak kiri, kotak kanan, teks atas, teks bawah, tahap] */
+const v4Rajah=rows=>{const W=330,RH=62,H=rows.length*RH+8,M=Object.keys(V4WARNA);
+const kotak=(x,y,t)=>{const L=Array.isArray(t)?t:[t];return '<rect x="'+x+'" y="'+y+'" width="96" height="38" rx="8" class="v4-kt"/>'+L.map((s,i)=>'<text x="'+(x+48)+'" y="'+(y+(L.length>1?16+i*13:23))+'" text-anchor="middle" class="v4-kx">'+esc(s)+'</text>').join('')};
+let g='<defs>'+M.map(k=>'<marker id="v4a-'+k+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="'+V4WARNA[k]+'"/></marker>').join('')+'</defs>';
+rows.forEach((r,i)=>{const y=6+i*RH,ym=y+19,c=V4WARNA[r[4]]||V4WARNA.neutral;
+g+=kotak(2,y,r[0])+kotak(232,y,r[1])+'<line x1="100" x2="228" y1="'+ym+'" y2="'+ym+'" stroke="'+c+'" stroke-width="3"'+(r[4]==='neutral'?' stroke-dasharray="5 4"':'')+' marker-end="url(#v4a-'+r[4]+')"/>'+
+'<text x="164" y="'+(ym-6)+'" text-anchor="middle" class="v4-at">'+esc(r[2])+'</text><text x="164" y="'+(ym+15)+'" text-anchor="middle" class="v4-at">'+esc(r[3])+'</text>'});
+return '<svg class="v4-rj" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Rajah sebab-akibat hari ni: '+esc(rows.map(r=>[].concat(r[0]).join(' ')+' ke '+[].concat(r[1]).join(' ')+' ('+V4NAMA[r[4]]+')').join('; '))+'">'+g+'</svg>'};
+const v4Bina=(d,pv)=>{
+const p=d.plc||{},cu=d.cuaca||{},dl=d.dli||{},ia=d.imbangan_air||{},ib=d.imbangan_baja||{},ab=d.air_baja||{},pk=d.pokok||{},cc=d.cahaya||{},
+pp=(pv&&pv.plc)||{},pdl=(pv&&pv.dli)||{},pia=(pv&&pv.imbangan_air)||{},jm=Array.isArray(d.jam)?d.jam:[],hb=Array.isArray(d.hubungan)?d.hubungan:[],
+al=Array.isArray(p.alarm)?p.alarm:[],jw=Array.isArray(d.jawapan)?d.jawapan:[],bj=ab.baja||{},bk=ab.baki_botol_ml||{},cad=Array.isArray(d.cadangan)?d.cadangan:[],
+bbk=Array.isArray(d.belum_boleh_kira)?d.belum_boleh_kira:[],ada=num(p.n_auto)>0;
+const jwp=k=>jw.find(x=>String(x.soalan||'').toLowerCase().startsWith(k))||{};
+const hbCari=re=>hb.find(x=>re.test(x.tajuk||''))||{};
+const lagT=hbCari(/lag/i).teks,lagM=(m=>m?+m[1]:null)(/~(\d+)\s*min/.exec(lagT||'')),rCS=num(hbCari(/cahaya.*suhu/i).r);
+const dos=k=>{const o=bj[k]||{};return {kali:num(o.kali),saat:num(o.saat),ml:num(o.ml)}},dA=dos('Nutrien A'),dB=dos('Nutrien B'),dPD=dos('pH Down'),dPU=dos('pH Up');
+const sMax=num(p.suhu_max),mnt=num(p.minit_suhu_bahaya),pH=p.auto_ph_jauh||{},pHj=num(pH.beza);
+const totAl=v4Jumlah(al.map(a=>a.minit)),ab_beza=(function(){const g=((d.air_baja||{}).guna_ab_ml)||null;if(!g||g.A==null||g.B==null||Math.max(g.A,g.B)<5)return 0;const r=g.A?g.B/g.A:9;return (r<0.8||r>1.25)?2:0})(),abG=((d.air_baja||{}).guna_ab_ml)||{};
+const lvS=sMax==null?'neutral':(sMax>=32||(mnt!=null&&mnt>=240))?'kritikal':sMax>=30?'amaran':'ok';
+const lvE=ada?v4Band(num(p.auto_ec_band_pct)):'neutral',lvP=ada?v4Teruk(v4Band(num(p.auto_ph_band_pct)),pHj!=null&&Math.abs(pHj)>=0.5?'amaran':'neutral'):'neutral';
+const pctH=num(ia.hilang_pct_isi),lvA=!ia.ada||pctH==null?'neutral':pctH>=30?'amaran':'ok';
+const lvC=num(dl.dli_pokok)==null?'neutral':dl.tahap==='cukup'?'ok':'amaran';
+const lvY=num(p.n)==null?'neutral':num(p.alarm_akhir)>0?'kritikal':totAl>=30?'amaran':'ok';
+const lvK='neutral';
+const tafsirT={air_sahaja:'EC naik sebab air sejat, baja tinggal',sama_nisbah:'pokok ambil air dan baja ikut nisbah sama',baja_lebih:'pokok ambil baja lebih laju dari air',campuran:'campuran, belum jelas',baja_turun:'pokok serap baja (EC turun)',tetap:'takdak perubahan bermakna'};
+const jamPuncak=p.suhu_jam_max||'–';
+/* ---- dapatan penting (maksimum 5, ikut keterukan) ---- */
+const F=[];
+if(sMax!=null&&sMax>=30)F.push({lv:lvS,kad:'v4-suhu',apa:'Air tangki sampai '+fx(sMax,1)+' °C pukul '+jamPuncak+'; '+(mnt!=null?mnt+' min':'tempoh')+' berada ≥ 30 °C (sampai '+(p.masa_akhir||'–')+').',
+kenapa:lagT?lagT:'Punca '+BT+': data cahaya kurang.',kesan:'Air panas kurang oksigen. Akar susah bernafas dan risiko reput akar naik (andaian).',tindak:(cad.find(c=>/teduh|balut/i.test(c.apa||''))||{}).apa||'Teduh / balut tangki sebelum cahaya puncak.'});
+if(pHj!=null&&Math.abs(pHj)>=0.5)F.push({lv:'amaran',kad:'v4-ph',apa:'pH jatuh ke '+fx(pH.nilai,2)+' pukul '+(pH.masa||'–')+', sasaran '+fx(pH.sasaran,1)+' (beza '+fx(pHj,2)+').',
+kenapa:'Dalam AUTO: pH Down '+(dPD.kali==null?'–':dPD.kali)+'× ('+(dPD.saat==null?'–':dPD.saat)+' s), pH Up '+(dPU.kali==null?'–':dPU.kali)+'×. Dos terlebih ka bacaan lari sekejap, belum boleh tentukan.',
+kesan:'pH terlalu rendah ganggu serapan nutrien dan boleh rosakkan akar muda (andaian).',tindak:'Arif semak dos pH Down (saat dos / jarak antara dos). Sistem tak ubah sendiri.'});
+if(totAl>=10)F.push({lv:lvY,kad:'v4-sistem',apa:'Alarm PLC aktif '+fx(totAl,0)+' min: '+al.map(a=>'kod '+a.kod+' ('+fx(a.minit,0)+' min, mula '+(a.mula||'–')+')').join(', ')+'.',
+kenapa:'Punca '+BT+' dari laporan; kod 14 pernah = watchdog tahan pH (rujukan state projek).',kesan:'Masa alarm, dos AUTO boleh terhenti atau tertahan.',tindak:'Semak catatan alarm dan punca kod tu.'});
+if(ab_beza>=2)F.push({lv:'amaran',kad:'v4-ec',apa:'Baja A '+fx(abG.A,0)+' mL tapi B '+fx(abG.B,0)+' mL (kaunter PLC).',kenapa:'Sistem dos A dan B sama masa; beza besar bermaksud pam atau tiub salah satu tak keluar sama banyak.',
+kesan:'Nisbah A:B tak seimbang boleh ganggu keseimbangan nutrien.',tindak:'Semak pam dan tiub baja A dan B (sukat 30 s ke cawan).'});
+if(ia.ada&&pctH!=null&&pctH>=30){const s=num(ia.kadar_siang_l_j),m=num(ia.kadar_malam_l_j),dekat=s!=null&&m!=null&&m>0&&s/m<1.3;
+F.push({lv:'amaran',kad:'v4-air',apa:'Air hilang anggaran '+fx(ia.hilang_hari_l,1)+' L sehari ('+fx(pctH,0)+' % isi sistem); top-up '+(ia.isi_kali==null?'–':ia.isi_kali)+'×.',
+kenapa:'Siang '+fx(s,2)+' L/j, malam '+fx(m,2)+' L/j'+(dekat?': kadar siang hampir sama dengan malam, jadi bukan cahaya sahaja punca (data masih kurang)':'')+'. Keyakinan '+(ia.keyakinan||'–')+'.',
+kesan:'Paras turun cepat; tanpa top-up pam boleh kering.',tindak:'Pantau paras tangki dan top-up bila perlu.'})}
+if(ada)F.push({lv:lvE,kad:'v4-ec',apa:'EC AUTO purata '+fx(p.auto_ec_purata,2)+' mS/cm lawan sasaran '+fx(p.sasaran_ec,2)+'; '+fx(p.auto_ec_band_pct,0)+' % masa dalam band.',
+kenapa:ib.ada?'Imbangan EC×isipadu: '+(tafsirT[ib.tafsir]||BT)+' (air hilang '+fx(ib.frac_air_hilang_pct,1)+' % vs baja hilang '+fx(ib.frac_baja_hilang_pct,1)+' %, keyakinan '+(ib.keyakinan||'–')+').':'Imbangan baja '+BT+'.',
+kesan:lvE==='ok'?'Pokok dapat baja ikut sasaran.':'EC jauh dari sasaran: pokok kurang atau terlebih baja.',tindak:lvE==='ok'?'Takdak tindakan, kekal AUTO.':'Semak dos A/B dan top-up air.'});
+F.sort((a,b)=>V4RANK.indexOf(b.lv)-V4RANK.indexOf(a.lv));const F5=F.slice(0,5);
+let lvAll=['kritikal','amaran','ok'].find(k=>F5.some(f=>f.lv===k))||'neutral';
+if(d.ringkasan&&V4KOD[d.ringkasan.status])lvAll=v4Teruk(lvAll,V4KOD[d.ringkasan.status]);
+const sebab=F5.length?F5[0].apa:'Belum boleh tentukan: data hari ni tak cukup.';
+/* ---- kad topik ---- */
+const kad=[];
+const jr=Array.isArray(cu.jam)?cu.jam.map(x=>x.rad):[],gC=num(dl.faktor_teduh);
+kad.push(v4Kad('v4-cuaca','Cuaca & cahaya',lvC,num(dl.dli_pokok)==null?'–':esc(fx(dl.dli_pokok,1)),'mol/m² DLI di pokok',[
+dl.ref!=null?'Keperluan peringkat '+esc(fx(dl.ref,1))+' mol/m²/hari (andaian, Zaim sahkan)':'Keperluan peringkat: '+BT,
+v4Trend(dl.dli_pokok,pdl.dli_pokok,1,'mol/m²',null),
+cu.sumber?'Radiasi puncak '+esc(fx(cu.radiasi_max,0))+' W/m² · awan '+esc(fx(cu.awan_purata_siang,0))+' % · hujan '+esc(fx(cu.hujan_mm,1))+' mm ('+esc(cu.sumber)+')':'Cuaca '+BT+': data Open-Meteo takdak',
+num(dl.dli_luar)!=null?'Cahaya luar '+esc(fx(dl.dli_luar,1))+' mol/m²'+(gC!=null?', pokok dapat '+Math.round(gC*100)+' % (kena teduh)':''):''],
+cu.sumber?v4Spark(jr,null,'Radiasi ikut jam (W/m²), 00–23'):'',
+'DLI = jumlah cahaya yang pokok terima dalam sehari. Terlalu rendah, daun lambat membesar. Terlalu tinggi dengan air panas, pokok tertekan.',
+[['v4-suhu','Suhu air'],['v4-pokok','Pokok']],
+lvC==='ok'?'Takdak tindakan cahaya. Pantau suhu air masa cahaya puncak.':lvC==='amaran'?'Cahaya '+(dl.tahap||BT)+': semak lampu / kedudukan rack (andaian).':'Belum boleh tentukan: perlu data cahaya dari kamera.',(jwp('cahaya').keyakinan)));
+kad.push(v4Kad('v4-suhu','Suhu air',lvS,sMax==null?'–':esc(fx(sMax,1)),'°C maksimum',[
+'Minimum '+esc(fx(p.suhu_min,1))+' °C (pukul '+esc(p.suhu_jam_min||'–')+') · puncak pukul '+esc(jamPuncak),
+mnt!=null?esc(mnt)+' min berada ≥ 30 °C (sampai '+esc(p.masa_akhir||'–')+') · ambang 30 °C andaian laporan':'Minit ≥ 30 °C: '+BT,
+lagM!=null?'Suhu air puncak lambat ~'+esc(lagM)+' min selepas cahaya puncak ('+esc(cc.jam_max||'–')+')':'Lambat selepas cahaya puncak: '+BT,
+v4Trend(p.suhu_max,pp.suhu_max,1,'°C','turun')],
+v4Spark(jm.map(x=>x.suhu),30,'Suhu air ikut jam (°C), garis putus = 30 °C'),
+'Air panas simpan kurang oksigen untuk akar. Akar lemas dan penyakit reput mudah naik.',[['v4-cuaca','Cahaya'],['v4-air','Air']],
+lvS==='kritikal'?'Teduh / balut tangki dan tambah air stone. Mula sebelum cahaya puncak ('+esc(cc.jam_max||'10:00')+').':lvS==='amaran'?'Pantau; teduhkan tangki kalau esok panas lagi.':lvS==='ok'?'Takdak tindakan.':'Belum boleh tentukan: sensor suhu takdak data.',jwp('suhu').keyakinan));
+kad.push(v4Kad('v4-air','Air',lvA,ia.ada&&num(ia.hilang_hari_l)!=null?esc(fx(ia.hilang_hari_l,1)):'–','L hilang sehari (anggaran)',ia.ada?[
+'Siang '+esc(fx(ia.kadar_siang_l_j,2))+' L/j · malam '+esc(fx(ia.kadar_malam_l_j,2))+' L/j ('+esc(fx(ia.jam_siang,1))+' j siang, '+esc(fx(ia.jam_malam,1))+' j malam)',
+'Top-up '+esc(ia.isi_kali==null?'–':ia.isi_kali)+' kali · paras sekarang '+esc(fx(ab.paras_akhir_l,1))+' L (min '+esc(fx(ab.paras_min_l,1))+', max '+esc(fx(ab.paras_max_l,1))+')',
+num(ia.r_radiasi)!=null?'Hubungan dengan radiasi: r '+esc(fx(ia.r_radiasi,2)):'Banding radiasi / ET0: '+BT+' ('+esc(ia.n_banding_cuaca==null?0:ia.n_banding_cuaca)+' titik data)'+(cu.et0_mm_hari!=null?' · ET0 luar '+esc(fx(cu.et0_mm_hari,2))+' mm':''),
+v4Trend(ia.hilang_hari_l,pia.hilang_hari_l,1,'L',null),'Keyakinan imbangan air: '+esc(ia.keyakinan||'–')]:['Imbangan air '+BT+': log paras belum cukup (perlu ≥ 4 jam tanpa isi / buang).'],
+ia.ada?v4Bar([['Siang',ia.kadar_siang_l_j],['Malam',ia.kadar_malam_l_j]],'L/j'):'',
+'Air hilang = pokok minum + sejat. Bila air hilang, garam baja tinggal dalam tangki dan EC naik.',[['v4-ec','Baja / EC'],['v4-cuaca','Cuaca']],
+lvA==='amaran'?'Pantau paras dan top-up. Jangan biar paras bawah min.':lvA==='ok'?'Takdak tindakan.':'Belum boleh tentukan: kumpul log paras lebih lama.',jwp('air').keyakinan));
+kad.push(v4Kad('v4-ec','Baja / EC',lvE,num(p.ec_akhir)==null?'–':esc(fx(p.ec_akhir,2)),'mS/cm sekarang',[
+'Sasaran '+esc(fx(p.sasaran_ec,2))+' · purata AUTO '+esc(fx(p.auto_ec_purata,2))+' · dalam band '+esc(fx(p.auto_ec_band_pct,0))+' %',
+v4Trend(p.ec_purata,pp.ec_purata,2,'mS/cm',null),
+'Dos A '+esc(dA.kali==null?'–':dA.kali)+'× ('+esc(dA.saat==null?'–':dA.saat)+' s) · B '+esc(dB.kali==null?'–':dB.kali)+'× ('+esc(dB.saat==null?'–':dB.saat)+' s) (kaunter PLC)',
+dA.ml!=null||dB.ml!=null?'Baja '+esc(fx(dA.ml,0))+' mL A · '+esc(fx(dB.ml,0))+' mL B':'mL A / B '+BT+': kadar pam belum dikalibrasi. Baki botol A '+esc(fx(bk['Nutrien A'],0))+' mL, B '+esc(fx(bk['Nutrien B'],0))+' mL',
+ib.ada?'Imbangan EC × isipadu: air hilang '+esc(fx(ib.frac_air_hilang_pct,1))+' % vs baja hilang '+esc(fx(ib.frac_baja_hilang_pct,1))+' % → '+esc(tafsirT[ib.tafsir]||BT)+' (keyakinan '+esc(ib.keyakinan||'–')+')':'Imbangan baja '+BT],
+v4Spark(jm.map(x=>x.ec),num(p.sasaran_ec),'EC ikut jam (mS/cm), garis putus = sasaran'),
+'EC = kepekatan baja dalam air. Rendah: pokok lapar. Tinggi: akar boleh rosak. Air sejat naikkan EC, pokok serap dan top-up air turunkan EC.',[['v4-air','Air'],['v4-ph','pH'],['v4-suhu','Suhu air']],
+lvE==='ok'?'Takdak tindakan, kekal AUTO.':lvE==='neutral'?'Belum boleh tentukan: AUTO belum jalan hari ni.':'Semak dos A/B dan top-up air.',jwp('baja').keyakinan||ib.keyakinan));
+kad.push(v4Kad('v4-ph','pH',lvP,num(p.ph_akhir)==null?'–':esc(fx(p.ph_akhir,2)),'pH sekarang',[
+'Sasaran '+esc(fx(p.sasaran_ph,1))+' (rujukan Zaim) · purata AUTO '+esc(fx(p.auto_ph_purata,2))+' · dalam band '+esc(fx(p.auto_ph_band_pct,0))+' %',
+'Julat hari ni '+esc(fx(p.ph_min,2))+' – '+esc(fx(p.ph_max,2)),
+pHj!=null?'Terlajak: '+esc(fx(pH.nilai,2))+' pukul '+esc(pH.masa||'–')+' (beza '+esc(fx(pHj,2))+' dari sasaran '+esc(fx(pH.sasaran,1))+')':'',
+'Dos pH Down '+esc(dPD.kali==null?'–':dPD.kali)+'× · pH Up '+esc(dPU.kali==null?'–':dPU.kali)+'×',
+hbCari(/ph hanyut/i).teks?esc(hbCari(/ph hanyut/i).teks):'Arah hanyut sendiri: '+BT,
+jm.length&&num(jm[0].ph)!=null?'Kenapa berubah: awal hari pH '+esc(fx(jm[0].ph,2))+' (air paip biasanya alkali, andaian); pH Down turunkan; pokok serap pun ubah pH':'',
+v4Trend(p.ph_purata,pp.ph_purata,2,'',null)],
+v4Spark(jm.map(x=>x.ph),num(p.sasaran_ph),'pH ikut jam, garis putus = sasaran'),
+'pH = air masam atau alkali. Kalau jauh dari sasaran, pokok susah serap nutrien walaupun EC elok.',[['v4-ec','Baja / EC'],['v4-air','Air']],
+lvP==='ok'?'Takdak tindakan.':lvP==='neutral'?'Belum boleh tentukan: AUTO belum jalan hari ni.':'Arif semak dos pH Down (lihat tindakan).',jwp('pokok').keyakinan));
+kad.push(v4Kad('v4-pokok','Pokok',lvK,pk.n_pokok==null?'–':esc(pk.n_pokok),'pokok dikesan (kamera)',[
+'Luas hijau '+(pk.luas_cm2==null?BT:esc(fx(pk.luas_cm2,1))+' cm²')+' · hijau '+esc(fx(pk.peratus_hijau_median,2))+' % gambar (pukul '+esc(pk.masa||'–')+')',
+num(pk.tumbesaran_pct)!=null?'Tumbesaran '+esc(fx(pk.tumbesaran_pct,1))+' % vs semalam':'Tumbesaran % '+BT+': perlu ≥ 2 hari gambar dengan kamera tetap',
+pk.px_per_cm!=null?'Skala '+esc(fx(pk.px_per_cm,1))+' px/cm (anggaran ±10 %, banding hari ke hari ja)':'Skala px/cm '+BT],
+d.pokok_gambar?'<img data-p="'+esc(d.pokok_gambar)+'" alt="Gambar pokok">':'','Kawasan hijau dalam gambar = anggaran saiz daun. Naik hari ke hari bermakna pokok membesar.',[['v4-cuaca','Cahaya'],['v4-ec','Baja / EC']],
+'Ambil gambar kamera tetap tiap hari supaya tumbesaran boleh dikira.',null));
+kad.push(v4Kad('v4-sistem','Sistem',lvY,p.mode_pct&&num(p.mode_pct.AUTO)!=null?esc(fx(p.mode_pct.AUTO,0)):'–','% masa AUTO',[
+al.length?'Alarm: '+al.map(a=>'kod '+esc(a.kod)+' '+esc(fx(a.minit,0))+' min (mula '+esc(a.mula||'–')+')').join(' · '):(num(p.n)==null?'Alarm '+BT:'Takdak alarm hari ni'),
+'Pam edar jalan '+esc(fx(p.sirkulasi_pct,1))+' % masa · alarm sekarang kod '+esc(p.alarm_akhir==null?'–':p.alarm_akhir),
+'Baki botol: A '+esc(fx(bk['Nutrien A'],0))+' · B '+esc(fx(bk['Nutrien B'],0))+' · pH Down '+esc(fx(bk['pH Down'],0))+' · pH Up '+esc(fx(bk['pH Up'],0))+' mL (kaunter PLC)',
+'Anggaran hari lagi: '+BT+' (perlu mL guna sehari, kalibrasi pam dulu)'],'',
+'AUTO = sistem jaga EC dan pH sendiri. Alarm = PLC bagi tanda bila bacaan atau alat tak ikut jangkaan.',[['v4-ph','pH'],['v4-ec','Baja / EC']],
+lvY==='kritikal'?'Alarm masih aktif: periksa PLC sekarang.':lvY==='amaran'?'Semak punca alarm tadi dan pastikan balik AUTO.':lvY==='ok'?'Takdak tindakan.':'Belum boleh tentukan: data PLC takdak.',null));
+/* ---- rajah sebab-akibat ---- */
+const cCS=lvS,r1=rCS!=null?'r '+fx(rCS,2)+' (kuat bila → 1)':BT,
+rj=[
+[['Cahaya',cc.lux_max!=null?Math.round(cc.lux_max/1000)+'k lux':'–'],['Suhu air',sMax!=null?fx(sMax,1)+' °C':'–'],r1,lagM!=null?'lambat ~'+lagM+' min':'lambat '+BT,cCS],
+[['Suhu air',sMax!=null?fx(sMax,1)+' °C':'–'],['Oksigen akar','risiko penyakit'],mnt!=null?mnt+' min ≥ 30 °C':BT,sMax!=null&&sMax>=30?'oksigen turun':'',lvS],
+[['Cahaya + panas',cu.radiasi_max!=null?fx(cu.radiasi_max,0)+' W/m²':'–'],['Air sejat',ia.ada?fx(ia.hilang_hari_l,1)+' L/hari':'–'],ia.ada?'siang '+fx(ia.kadar_siang_l_j,2)+' L/j':BT,ia.ada?'malam '+fx(ia.kadar_malam_l_j,2)+' L/j':'',lvA],
+[['Air sejat',''],['EC naik','garam tinggal'],ib.ada?'EC '+fx(ib.ec_ubah_us,0)+' µS (stabil)':BT,ib.ada?'air '+fx(ib.frac_air_hilang_pct,1)+' % hilang':'',ib.ada?(ib.tafsir==='air_sahaja'?'amaran':'ok'):'neutral'],
+[['Pokok serap',pk.n_pokok!=null?pk.n_pokok+' pokok':''],['EC turun','pH berubah'],ib.ada?'nisbah baja:air '+fx(ib.nisbah_baja_air,2):BT,ib.ada?({air_sahaja:'air sejat sahaja',sama_nisbah:'nisbah sama',baja_lebih:'baja lebih laju',campuran:'campuran',baja_turun:'baja diserap',tetap:'tetap'}[ib.tafsir]||BT):'',ib.ada?(ib.tafsir==='baja_turun'?'amaran':'ok'):'neutral'],
+[['Dos A / B',''],['EC naik','pH turun'],dA.kali!=null?'A '+dA.kali+'× · B '+dB.kali+'×':BT,dPD.kali!=null?'pH Down '+dPD.kali+'× · Up '+dPU.kali+'×':'',dA.kali==null?'neutral':(ab_beza>=2||(pHj!=null&&Math.abs(pHj)>=0.5))?'amaran':'ok'],
+[['Top-up air paip',''],['EC turun','air paras naik'],ia.isi_kali!=null?ia.isi_kali+'× hari ni':BT,ab.paras_akhir_l!=null?'paras '+fx(ab.paras_akhir_l,1)+' L':'',ia.isi_kali!=null?'ok':'neutral']];
+/* ---- tindakan ikut keutamaan ---- */
+const T=[],tambah=(g,apa,bila,siapa,kenapa,kad)=>T.push({g,apa,bila,siapa,kenapa,kad});
+const cTed=cad.find(c=>/teduh|balut/i.test(c.apa||''));
+if(lvS==='kritikal'||lvS==='amaran')tambah(lvS==='kritikal'?'Kritikal':'Penting',cTed?cTed.apa:'Teduh / balut tangki',cc.jam_max?'Siap sebelum '+cc.jam_max+' (cahaya puncak) esok':'Sebelum tengah hari esok','Petani','Air '+fx(sMax,1)+' °C, '+(mnt==null?'–':mnt)+' min ≥ 30 °C','v4-suhu');
+if(pHj!=null&&Math.abs(pHj)>=0.5)tambah('Penting','Semak dos pH Down (saat dos, jarak antara dos)','Sebelum AUTO esok','Arif (sistem tak ubah dos sendiri)','pH jatuh ke '+fx(pH.nilai,2)+', sasaran '+fx(pH.sasaran,1),'v4-ph');
+if(totAl>=10)tambah(lvY==='kritikal'?'Kritikal':'Penting','Semak punca alarm '+al.map(a=>'kod '+a.kod).join(', '),'Hari ni','Petani / Arif','Alarm '+fx(totAl,0)+' min','v4-sistem');
+if(ab_beza>=2)tambah('Penting','Semak pam / tiub baja A dan B','Hari ni','Petani','A '+fx(abG.A,0)+' mL, B '+fx(abG.B,0)+' mL','v4-ec');
+const botolRendah=Object.keys(bk).filter(k=>num(bk[k])!=null&&num(bk[k])<300);
+if(botolRendah.length)tambah('Penting','Tukar / isi botol: '+botolRendah.join(', '),'Hari ni','Petani','Baki < 300 mL','v4-sistem');
+if(lvA==='amaran')tambah('Pantau','Pantau paras tangki dan top-up bila perlu','Setiap kali periksa','Petani','Air hilang ~'+fx(ia.hilang_hari_l,1)+' L ('+fx(pctH,0)+' % isi)','v4-air');
+bbk.forEach(x=>tambah('Pantau','Lengkapkan data: '+x,'Bila boleh','Arif','Tanpa ni kesimpulan keyakinan rendah','v4-kualiti'));
+const KUMP=['Kritikal','Penting','Pantau'];
+/* ---- kualiti data ---- */
+const kq=[['Data PLC',num(p.liputan_pct)!=null?fx(p.liputan_pct,0)+' % liputan, '+(p.baca_gagal==null?0:p.baca_gagal)+' bacaan gagal, sampai '+(p.masa_akhir||'–'):BT+' (takdak data PLC)',num(p.liputan_pct)==null?'neutral':p.liputan_pct>=90?'ok':p.liputan_pct>=60?'amaran':'kritikal'],
+['Cuaca',cu.sumber?cu.sumber+', '+(cu.lokasi||'–'):'Takdak (internet / Open-Meteo gagal), kad cuaca tak lengkap',cu.sumber?'ok':'amaran'],
+['Kamera pokok',pk.n_gambar!=null?pk.n_gambar+' gambar dianalisis, pokok dikesan '+(pk.n_pokok==null?'–':pk.n_pokok):'Takdak gambar kamera',pk.n_gambar?'ok':'amaran'],
+['Cahaya (kamera)',cc.liputan_jam!=null?fx(cc.liputan_jam,1)+' jam data cerah'+(cc.mula_data?' ('+cc.mula_data+'–'+(cc.habis_data||'–')+')':''):'Takdak data cahaya',cc.liputan_jam!=null&&cc.liputan_jam>=8?'ok':'amaran'],
+['Log paras air',ab.ada_log_paras?'Ada, '+(ab.log_dari||'–')+' hingga '+(ab.log_hingga||'–'):'Takdak log paras',ab.ada_log_paras?'ok':'amaran']];
+const yk=jw.filter(x=>x.soalan).map(x=>[x.soalan.replace(/\?$/,''),x.keyakinan||'-',x.nombor||'']);
+/* ---- teks WhatsApp ---- */
+const tgl=dm(pd(d.hari||d.id)),wa=[].concat(['*Analisis VEMS '+tgl+'* ('+(d.tanaman||'–')+(d.hst!=null?', HST '+d.hst:'')+')','Status: '+V4NAMA[lvAll].toUpperCase()+'. '+sebab,''],
+F5.map((f,i)=>(i+1)+') '+f.apa+' Tindakan: '+f.tindak),['','Tindakan ikut keutamaan:'],
+...KUMP.map(g=>T.filter(t=>t.g===g).map(t=>'- ['+g+'] '+t.apa+' ('+t.bila+', '+t.siapa+')')),
+['','Data: PLC '+(num(p.liputan_pct)==null?BT:fx(p.liputan_pct,0)+' %')+', cuaca '+(cu.sumber?'ada':'takdak')+', kamera '+(pk.n_gambar==null?'takdak':pk.n_gambar+' gambar')]).join('\n');
+return {lvAll,sebab,F5,kad,rj,T,KUMP,kq,yk,wa,tgl}};
+const V4GLOS=[['EC','Kepekatan baja dalam air (mS/cm). Makin tinggi, makin pekat.'],['pH','Air masam atau alkali. 7 = neutral, bawah 7 masam.'],['DLI','Jumlah cahaya sehari yang pokok terima (mol/m²/hari).'],['HST','Hari selepas tanam.'],['ET0','Anggaran air yang sejat dari permukaan dalam sehari (mm), dari Open-Meteo.'],['AUTO','Mod PLC jaga EC dan pH sendiri.'],['Band','Julat sasaran yang dibenarkan, contoh EC ±15 %, pH ±0.3.'],['Keyakinan','Tinggi = banyak data sokong. Rendah = data sikit, anggap sebagai petunjuk ja.'],['(andaian)','Nombor ambang yang belum disahkan Zaim.']];
+let V4T='';
+const renderV4=()=>R('lv4-isi',el=>{const L=(S.harian||[]).slice().sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+if(!L.length)return kosong('Belum ada analisis harian (siap pukul 5 petang)');
+const y=L.some(x=>x.id===U.lapHari)?U.lapHari:L[0].id,d=L.find(x=>x.id===y),pv=v4Prev(y),B=v4Bina(d,pv);V4T=B.wa;
+const hst=num(d.hst),per=hst==null?'peringkat '+BT:(hst<=7?'peringkat anak pokok':hst<=21?'peringkat membesar':'peringkat matang')+' (andaian dari HST)';
+let h='<div class="v4"><label for="lv4-pilih">Tarikh</label><select id="lv4-pilih">'+L.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===y?' selected':'')+'>'+esc(dm(pd(x.id)))+'/'+esc(String(x.id).slice(0,4))+(x.id===L[0].id?' (terbaru)':'')+'</option>').join('')+'</select>'+
+'<p class="mut">'+esc(d.tanaman||'Tanaman '+BT)+' · '+(hst==null?'HST –':'HST '+esc(hst))+' · '+esc(per)+' · data sampai '+esc(d.hingga||'–')+'</p>'+
+'<div class="lh-st l-'+B.lvAll+'" role="status">'+esc(V4NAMA[B.lvAll].toUpperCase())+'<div class="v4-sb">'+esc(B.sebab)+'</div></div>'+
+'<button type="button" class="pri" data-act="salin4">Salin ringkasan (WhatsApp)</button>'+
+'<h3>Ringkasan hari ini</h3>'+(B.F5.length?'<ol class="v4-fl">'+B.F5.map(f=>'<li class="card v4f l-'+f.lv+'">'+chip(f.lv,V4NAMA[f.lv])+'<dl><dt>Apa jadi</dt><dd>'+esc(f.apa)+'</dd><dt>Kenapa</dt><dd>'+esc(f.kenapa)+'</dd><dt>Kesan pada pokok</dt><dd>'+esc(f.kesan)+'</dd><dt>Tindakan</dt><dd><b>'+esc(f.tindak)+'</b></dd></dl><button type="button" class="v4-pt" data-act="v4gol" data-t="'+f.kad+'">Lihat kad</button></li>').join('')+'</ol>':kosong('Belum boleh tentukan: data hari ni tak cukup'))+
+'<h3>Kad ikut topik</h3>'+B.kad.join('')+
+'<h3>Rajah sebab-akibat hari ni</h3><div class="card"><p class="mut">Setiap anak panah = satu hubungan. Nombor atas panah = nilai hari ni. <span class="v4-lg"><i style="background:'+V4WARNA.ok+'"></i>OK <i style="background:'+V4WARNA.amaran+'"></i>Pantau <i style="background:'+V4WARNA.kritikal+'"></i>Bahaya <i style="background:'+V4WARNA.neutral+'"></i>Belum pasti</span></p>'+v4Rajah(B.rj)+'</div>'+
+'<h3>Tindakan disyorkan</h3>'+B.KUMP.map(g=>{const a=B.T.filter(t=>t.g===g);return '<div class="card v4g v4g-'+g.toLowerCase()+'"><h4>'+g+'</h4>'+(a.length?'<ul>'+a.map(t=>'<li><b>'+esc(t.apa)+'</b><div class="mut">Bila: '+esc(t.bila)+' · Siapa: '+esc(t.siapa)+'</div><div class="mut">Kenapa: '+esc(t.kenapa)+' <button type="button" class="v4-pt" data-act="v4gol" data-t="'+t.kad+'">kad</button></div></li>').join('')+'</ul>':'<p class="mut">Takdak tindakan '+g.toLowerCase()+' hari ni.</p>')+'</div>'}).join('')+
+'<h3 id="v4-kualiti">Kualiti data & keyakinan</h3><div class="card"><table class="lh-t"><tbody>'+B.kq.map(r=>'<tr><th scope="row">'+esc(r[0])+'</th><td>'+chip(r[2],V4NAMA[r[2]])+' '+esc(r[1])+'</td></tr>').join('')+'</tbody></table>'+
+'<h4>Tahap yakin setiap kesimpulan</h4>'+(B.yk.length?'<table class="lh-t"><thead><tr><th>Soalan</th><th>Yakin</th><th>Sebab (nombor)</th></tr></thead><tbody>'+B.yk.map(r=>'<tr><td>'+esc(r[0])+'</td><td><b>'+esc(r[1])+'</b></td><td>'+esc(r[2]||'–')+'</td></tr>').join('')+'</tbody></table>':kosong('Belum boleh tentukan'))+'</div>'+
+'<details class="card"><summary>Glosari: apa maksud istilah</summary><dl class="v4-gl">'+V4GLOS.map(g=>'<dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd>').join('')+'</dl></details></div>';
 el.innerHTML=h;lazy(el)});
 
 const laporan=()=>{const T=today(),ds=[];for(let i=6;i>=0;i--)ds.push(addD(T,-i));
@@ -758,7 +1029,7 @@ if(U.db&&!U.got){b.innerHTML='<div class="bnr ok">Tunggu data sampai…</div>'}
 else if(U.late&&!U.got){b.innerHTML='<div class="bnr">Data belum sampai.</div>'}
 else b.innerHTML='';
 const j=S.meta&&S.meta.dijana;$('sync').textContent='Data sampai '+(j?fm(j):'–')};
-const renderAll=()=>{try{renderBanner()}catch(e){}renderUtama();renderV2();renderProjek();renderHmi();renderAnalisis();try{renderCahaya()}catch(e){}try{renderLog()}catch(e){}try{renderLapHarian()}catch(e){}renderLaporan()};
+const renderAll=()=>{try{renderBanner()}catch(e){}renderUtama();renderV2();renderProjek();renderHmi();renderAnalisis();try{renderCahaya()}catch(e){}try{renderLog()}catch(e){}try{renderLapHarian()}catch(e){}try{renderV4()}catch(e){}renderLaporan()};
 let rt=0;const render=()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(renderAll)};
 
 /* ---- dialog tiket ---- */
@@ -779,7 +1050,7 @@ h+='<label for="dt-komen">Komen baru</label><textarea id="dt-komen"></textarea><
 showDlg(h);$('dlg').dataset.key=tkey(t);
 if(!U.admin)$('dlg').querySelectorAll('.chips,[data-act=bukti],[data-act=komen],label[for=dt-ref],#dt-ref,label[for=dt-nota],#dt-nota,label[for=dt-komen],#dt-komen').forEach(x=>x.remove())};
 
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='lh-pilih'){U.lapHari=e.target.value;try{renderLapHarian()}catch(x){}}});
+document.addEventListener('change',e=>{if(e.target&&(e.target.id==='lh-pilih'||e.target.id==='lv4-pilih')){U.lapHari=e.target.value;try{renderLapHarian()}catch(x){}try{renderV4()}catch(x){}}});
 /* ---- klik ---- */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,k=b.dataset.key;
 try{
@@ -791,6 +1062,8 @@ else if(a==='pasang'){if(bip){const p=bip;bip=null;$('btn-pasang').hidden=true;p
 else if(a==='tutupios'){$('nota-ios').hidden=true;try{localStorage.setItem('vems-ios-nota','1')}catch(e){}}
 else if(a==='notif')await notifToggle();
 else if(a==='salin'){const t=LT;if(!t)return;try{await navigator.clipboard.writeText(t);toast('Teks disalin')}catch(e){toast('Tak dapat salin: tahan teks pastu salin sendiri')}}
+else if(a==='salin4'){if(!V4T)return;try{await navigator.clipboard.writeText(V4T);toast('Ringkasan disalin')}catch(e){toast('Tak dapat salin: tahan teks pastu salin sendiri')}}
+else if(a==='v4gol'){const e2=$(b.dataset.t);if(e2)e2.scrollIntoView({behavior:'smooth',block:'start'})}
 else if(a==='topeng'){const y=b.dataset.d;U.topeng[y]=!U.topeng[y];U.logTunda=0;renderLog()}
 else if(a==='catsimpan')await catSimpan(b.dataset.d);
 else if(a==='tiket')bukaTiket(k);
@@ -800,6 +1073,9 @@ else if(a==='tutup')closeDlg();
 else if(a==='alsemua'){U.alSemua=!U.alSemua;renderAlarm()}
 else if(a==='alminta')alarmSahkan();
 else if(a==='alya')await alarmHantar();
+else if(a==='splulus')spSahkan(b.dataset.hari,b.dataset.kod);
+else if(a==='spya')await spHantar();
+else if(a==='sptolak')await spTolak(b.dataset.hari,b.dataset.kod);
 else if(a==='lulus')await ubahStatus(k,'done');
 else if(a==='tolak')await ubahStatus(k,'doing');
 else if(a==='st')await ubahStatus(k,b.dataset.s);
@@ -858,7 +1134,7 @@ tutup:()=>{mati=true;clearTimeout(tm);clearInterval(tv);document.removeEventList
 if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}Object.keys(LK).forEach(k=>delete LK[k]);Object.keys(LD).forEach(k=>delete LD[k])}}};
 
 /* ---- login / peranan ---- */
-const TULIS=['alminta','alya','tiketbaru','simpanbaru','lulus','tolak','st','komen','bukti','catsimpan'];
+const TULIS=['alminta','alya','splulus','spya','sptolak','tiketbaru','simpanbaru','lulus','tolak','st','komen','bukti','catsimpan'];
 const cfg=window.VEMS_CONFIG||{};
 let sb=null,bip=null,tmKosong=0;
 const AB=$('auth-b');
@@ -908,8 +1184,8 @@ U.db=db;U.got=0;U.late=false;renderBanner();
 const sub=(ref,fn)=>{try{ref.onSnapshot(s=>{try{U.got++;fn(s)}catch(e){}render()},()=>{})}catch(e){}};
 const kol=(n,k)=>sub(db.collection(n),s=>{S[k]=s.docs.map(d=>Object.assign({id:d.id},JSON.parse(JSON.stringify(d.data()||{}))))});
 const dok=(p,k)=>sub(db.doc(p),s=>{S[k]=s.exists?JSON.parse(JSON.stringify(s.data())):null});
-dok('meta/sync','meta');dok('hmi/snapshot','hmi');dok('hmi/live','live');dok('alarm/terkini','alarm');dok('alarm/sejarah','alsej');dok('perintah/alarm_ack','ack');dok('pelan/semasa','pelan');dok('perjalanan/v1','v1');dok('v2/fasa','v2');
-kol('trend','trend');kol('kamera','kamera');kol('tiket','tiket');kol('milestone','milestone');kol('keputusan','keputusan');kol('aktiviti','aktiviti');kol('release','release');kol('catatan','catatan');kol('cahaya','cahaya');kol('laporan_harian','harian');
+dok('meta/sync','meta');dok('hmi/snapshot','hmi');dok('hmi/live','live');dok('alarm/terkini','alarm');dok('alarm/sejarah','alsej');dok('perintah/alarm_ack','ack');dok('perintah/setpoint','sp');dok('pelan/semasa','pelan');dok('perjalanan/v1','v1');dok('v2/fasa','v2');
+kol('trend','trend');kol('kamera','kamera');kol('tiket','tiket');kol('milestone','milestone');kol('keputusan','keputusan');kol('aktiviti','aktiviti');kol('release','release');kol('catatan','catatan');kol('cahaya','cahaya');kol('laporan_harian','harian');kol('keputusan_cadangan','kc');
 tmKosong=setTimeout(()=>{if(!U.got){U.late=true;renderBanner()}},10000)};
 
 /* ---- PWA ---- */
