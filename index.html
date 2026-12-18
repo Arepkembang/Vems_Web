@@ -128,6 +128,18 @@ th{color:var(--mut);font-weight:600}
 .mon{font-family:Montserrat,system-ui,sans-serif;font-weight:700;margin:14px 0 4px}
 .logc img{display:block;width:100%;max-width:640px;border-radius:8px;background:var(--bg);min-height:120px;object-fit:contain;margin:8px 0 4px}
 .logc .fgb{margin-top:6px}
+.lh img{display:block;width:100%;border-radius:8px;background:var(--bg);min-height:120px;object-fit:contain;margin:8px 0 4px}
+.lh .tg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 12px}
+.lh .tg .tile{min-width:0}
+.lh .tg .v{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:22px;line-height:1.2}
+.lh ul{list-style:none;margin:0;padding:0}
+.lh li{padding:8px 0;border-top:1px solid var(--line)}
+.lh li:first-child{border-top:0}
+.lh li p{margin:4px 0 0;overflow-wrap:anywhere}
+.lh-st{border-left:6px solid var(--c,var(--mut));padding:12px;margin:0 0 10px;background:color-mix(in srgb,var(--c,var(--mut)) 16%,transparent);border-radius:0 10px 10px 0;font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:18px;overflow-wrap:anywhere}
+.lh .lh-b li{border-top:0;padding:4px 0;overflow-wrap:anywhere}.lh .lh-k{margin:0 0 10px;padding-left:22px}.lh .lh-k li{border-top:0;padding:3px 0;overflow-wrap:anywhere}
+.lh-d summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.lh-t{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 8px}.lh-t th,.lh-t td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.lh-t th{color:var(--mut);font-weight:600}
 .mini{min-height:44px;font-size:14px}
 pre.wa{white-space:pre-wrap;word-break:break-word;background:var(--card);border-radius:10px;padding:12px;font:14px/1.5 system-ui,sans-serif;margin:8px 0}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
@@ -203,6 +215,7 @@ main{order:2;width:100%}
 <section class="tab" data-tab="hmi" aria-label="HMI">
 <h2>HMI</h2>
 <div id="h-ban"></div>
+<div class="card" id="h-alarm"></div>
 <div class="card" id="h-skema"></div>
 <div id="h-masa" class="mut" role="status"></div>
 <div id="h-tile" class="grid"></div>
@@ -216,6 +229,7 @@ main{order:2;width:100%}
 
 <section class="tab" data-tab="analisis" aria-label="Analisis">
 <h2>Penemuan</h2><div id="a-pen"></div>
+<h2>Kajian cahaya</h2><div id="a-cah"></div>
 <h2>Log harian</h2><div id="a-log"></div>
 <h2>Tumbesaran (kamera S22)</h2><div id="a-kam"></div>
 <h2>Trend 30 hari</h2>
@@ -225,7 +239,9 @@ main{order:2;width:100%}
 <h2>Korelasi</h2><div id="a-kor" class="card"></div>
 </section>
 
-<section class="tab" data-tab="laporan" aria-label="Laporan mingguan">
+<section class="tab" data-tab="laporan" aria-label="Laporan">
+<h2>Laporan harian</h2>
+<div id="lh-isi"></div>
 <h2>Laporan mingguan</h2>
 <div id="l-isi"></div>
 </section>
@@ -266,7 +282,7 @@ kritikal:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.2 12.8l-1.4 1.4-2.8-2.
 info:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>',
 neutral:'<circle cx="12" cy="12" r="6"/>'};
 const chip=(lv,txt)=>'<span class="chip l-'+esc(lv)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(ICO[lv]||ICO.neutral)+'</svg>'+esc(txt==null?LBL[lv]:txt)+'</span>';
-const S={meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[]};
+const S={alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],cahaya:[],harian:[]};
 const U={fil:'Semua',v2m:'pro',got:0,db:undefined,admin:false,oleh:'Arif',uid:null,emel:'',rec:false,draf:{},topeng:{}};
 
 /* ---- toast + dialog ---- */
@@ -487,8 +503,60 @@ const masaBacaan=()=>{const el=$('h-masa');if(!el)return;const x=hmiNow();const 
 el.textContent='Bacaan '+(x.masa?hhmmss(x.masa):'–')+' · '+(j==null?'–':umurTxt(j))+(x.live?'':' · tak live')};
 setInterval(()=>{try{masaBacaan();if(!document.hidden)R('h-skema',()=>skema())}catch(e){}},30000);
 
+/* ---- kad Alarm (v0.5): baca alarm/terkini + alarm/sejarah; admin ja boleh hantar ACK ke perintah/alarm_ack ---- */
+const AL_TAK_LIVE_MIN=7;/* penjaga tulis tiap 5 min kalau takdak ubah, task 1 min: 5 min ketat akan kelip kelabu, bagi lebih sikit */
+const ACK_TUNGGU_MIN=2;/* tak jawab lepas 2 min = Acer tak jawab */
+/* penjaga tulis masa tempatan tanpa zon ("2026-12-18 12:37:00"): Safari tak faham ruang, tukar jadi T */
+const nt=s=>typeof s==='string'?s.replace(' ','T'):s;
+/* hasil dari penjaga = objek {alarm_sebelum, alarm_lepas, state_lepas}, atau teks (kalau ditolak) */
+const hasilTxt=h=>{if(h==null||h==='')return '';if(typeof h!=='object')return String(h);
+if('alarm_sebelum' in h)return 'alarm '+h.alarm_sebelum+' → '+(h.alarm_lepas==null?'?':h.alarm_lepas);
+return Object.keys(h).map(k=>k+'='+h[k]).join(', ')};
+const ackMinit=()=>{const a=S.ack,d=a&&a.minta_masa?new Date(a.minta_masa):null;return d&&!isNaN(d)?(Date.now()-d.getTime())/6e4:null};
+/* status ACK: null = takdak apa nak tunjuk; kunci = true masa tengah tunggu jawapan */
+const ackStatus=()=>{const a=S.ack,m=ackMinit();if(!a||m==null||m>30)return null;
+if(a.status==='baru')return m<ACK_TUNGGU_MIN?{t:'Hantar… tunggu Acer jawab',kunci:true,lv:'info'}:{t:'Acer tak jawab (lebih '+ACK_TUNGGU_MIN+' min). Cuba lagi atau semak Acer.',kunci:false,lv:'amaran'};
+if(a.status==='siap')return {t:'Siap: '+(hasilTxt(a.hasil)||'alarm di-clear'),kunci:false,lv:'ok'};
+if(a.status==='tolak')return {t:'Ditolak: '+(hasilTxt(a.hasil)||'–'),kunci:false,lv:'serius'};
+return null};
+const alarmKad=()=>{const a=S.alarm;
+if(!a)return '<h3>Alarm</h3>'+kosong('Data alarm belum sampai');
+const j=jamLepas(nt(a.dikemaskini)),tak=j==null||j*60>AL_TAK_LIVE_MIN,kod=num(a.kod),ada=kod!=null&&kod!==0;
+/* mod dari penjaga boleh nombor (3); kalau nombor, guna teks mode dari hmi/live */
+const modT=a.mod==null||a.mod===''?'':typeof a.mod==='string'?a.mod:(S.live&&S.live.mode)||('kod '+a.mod);
+let h='<h3>Alarm</h3>';
+if(tak)h+='<div class="row" style="margin-bottom:6px">'+chip('amaran','Tak live (data '+(a.dikemaskini?hh(nt(a.dikemaskini)):'–')+')')+'</div>';
+h+='<div class="bnr" style="margin:6px 0;'+(tak?'opacity:.6;filter:grayscale(1)':ada?'background:color-mix(in srgb,var(--kritikal) 28%,transparent)':'background:color-mix(in srgb,var(--ok) 24%,transparent)')+'">';
+if(ada)h+='<b>Kod '+esc(kod)+': '+esc(a.teks||'–')+'</b><div class="mut">sejak '+(a.sejak?esc(fm(nt(a.sejak))):'–')+' · state '+esc(a.state==null?'–':a.state)+(modT?' · mod '+esc(modT):'')+'</div>';
+else h+='<b>Takdak alarm</b>'+(modT?'<div class="mut">mod '+esc(modT)+'</div>':'');
+h+='</div>';
+const ac=a.auto_clear_hari_ni;
+if(ac&&typeof ac==='object')h+='<div class="mut" style="font-size:12px">Auto-clear hari ni: kod 8 '+esc(num(ac['8'])==null?0:num(ac['8']))+'/2, kod 14 '+esc(num(ac['14'])==null?0:num(ac['14']))+'/4</div>';
+/* butang Clear: admin ja, bila kod ≠ 0 */
+if(U.admin&&ada&&!tak){const s=ackStatus(),kunci=s&&s.kunci;
+h+='<div class="row" style="margin-top:8px"><button type="button" class="pri" data-act="alminta"'+(kunci?' disabled':'')+'>Clear alarm</button></div>'}
+if(U.admin){const s=ackStatus();if(s)h+='<div class="row" style="margin-top:6px">'+chip(s.lv,s.t)+'</div>'}
+const sj=S.alsej&&Array.isArray(S.alsej.senarai)?S.alsej.senarai:[];
+if(sj.length){const l=U.alSemua?sj:sj.slice(0,10);
+h+='<h3 style="margin-top:12px">Sejarah alarm</h3>'+l.map(r=>'<div style="padding:3px 0;font-size:13px">'+esc(r.masa?fm(nt(r.masa)):'–')+' · kod '+esc(r.kod==null?'–':r.kod)+' · '+esc(r.teks||'')+(r.apa?' · <span class="mut">'+esc(r.apa)+'</span>':'')+'</div>').join('');
+if(sj.length>10)h+='<div class="row" style="margin-top:6px"><button type="button" data-act="alsemua">'+(U.alSemua?'Tunjuk 10 ja':'Tunjuk semua ('+sj.length+')')+'</button></div>'}
+return h};
+const renderAlarm=()=>R('h-alarm',()=>alarmKad());
+/* dialog sahkan sebelum hantar: Clear = ACK ja, PLC sambung AUTO sendiri kalau punca dah takdak */
+const alarmSahkan=()=>{if(!U.admin)return;const a=S.alarm,kod=a?num(a.kod):null;if(kod==null||kod===0){toast('Takdak alarm nak clear');return}
+const s=ackStatus();if(s&&s.kunci){toast('Perintah tadi tengah tunggu jawapan');return}
+showDlg('<h3>Clear alarm</h3><p>Clear alarm kod '+esc(kod)+'? PLC akan sambung AUTO kalau punca dah takdak.</p><div class="row"><button type="button" class="pri" data-act="alya">Ya, clear</button><button type="button" data-act="tutup">Batal</button></div>')};
+const alarmHantar=async()=>{if(!U.admin||!U.db)return;closeDlg();
+const s=ackStatus();if(s&&s.kunci){toast('Perintah tadi tengah tunggu jawapan');return}
+const id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2);
+/* tulis HANYA perintah/alarm_ack. Takdak perintah PLC lain. */
+await U.db.doc('perintah/alarm_ack').set({id,status:'baru',minta_masa:new Date().toISOString(),oleh:U.emel});
+S.ack={id,status:'baru',minta_masa:new Date().toISOString(),oleh:U.emel};renderAlarm();toast('Perintah Clear dihantar')};
+setInterval(()=>{try{if(!document.hidden)renderAlarm()}catch(e){}},10000);
+
 const renderHmi=()=>{
 const h=S.hmi;
+renderAlarm();
 R('h-ban',()=>{const j=jamLepas(h&&h.masa||S.meta&&S.meta.dijana);return '<div class="bnr'+(j!=null&&j>1?'':' ok')+'">Pantau ja. Nak kawal: Weintek kat rig.<br><b>Data harian (carta + tile): '+esc(umurTxt(j))+'</b>'+(j!=null&&j>1?' '+chip('amaran','Data lapuk'):'')+'</div>'});
 R('h-skema',()=>skema());masaBacaan();
 R('h-tile',()=>{if(!h)return kosong('Data belum sampai');
@@ -520,6 +588,36 @@ R('a-c-ph',e=>{carta(e,{nama:'pH purata 30 hari',lab,v:col('ph_purata'),lo:col('
 R('a-c-su',e=>{carta(e,{nama:'Suhu max 30 hari',lab,v:col('suhu_max'),unit:'°C',dp:1})});
 R('a-kor',()=>{if(k2.length<5)return kosong('Perlu kamera ≥ 5 hari ('+k2.length+' setakat ni).');const c=korelasi(k2.map(y=>y.x));
 return '<div class="scroll"><table><thead><tr><th>Tumbuh sehari vs</th><th>r</th><th>n</th></tr></thead><tbody>'+c.map(z=>'<tr><td>'+esc(z.nama)+'</td><td>'+(z.r==null?'–':z.r.toFixed(2))+'</td><td>'+z.n+'</td></tr>').join('')+'</tbody></table></div><p class="mut">Korelasi bukan sebab.</p>'})};
+
+/* ---- kajian cahaya (tab Analisis): ANGGARAN lux dari EXIF kamera S22, banding relatif ja ---- */
+const hm=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));return m?+m[1]*60+ +m[2]:null};
+const cartaLux=(tt,sah)=>{const p=(tt||[]).filter(x=>x&&x.sah&&num(x.lux)!=null&&hm(x.masa)!=null).map(x=>({m:hm(x.masa),l:num(x.lux)}));
+if(!p.length)return kosong('Belum ada titik lux sah hari ni');
+const W=360,H=180,pl=40,pr=10,pt=10,pb=24;let a=360,b=1140;p.forEach(q=>{a=Math.min(a,Math.floor(q.m/60)*60);b=Math.max(b,Math.ceil(q.m/60)*60)});
+const my=Math.max(10000,...p.map(q=>q.l))*1.1,X=m=>pl+(m-a)*(W-pl-pr)/(b-a),Y=l=>pt+(H-pt-pb)*(1-l/my);
+let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="Lux anggaran lawan masa">';
+[0,.5,1].forEach(f=>{const l=my*f;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(l).toFixed(1)+'" y2="'+Y(l).toFixed(1)+'" style="stroke:var(--line)"/><text x="'+(pl-5)+'" y="'+(Y(l)+4).toFixed(1)+'" text-anchor="end" style="font-size:11px;fill:var(--mut)">'+(l>=1000?Math.round(l/1000)+'k':Math.round(l))+'</text>'});
+s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(1e4).toFixed(1)+'" y2="'+Y(1e4).toFixed(1)+'" style="stroke:var(--mut)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="'+(W-pr)+'" y="'+(Y(1e4)-4).toFixed(1)+'" text-anchor="end" style="font-size:11px;fill:var(--mut)">10k lux</text>';
+for(let m=Math.ceil(a/180)*180;m<=b;m+=180)s+='<text x="'+X(m).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="font-size:11px;fill:var(--mut)">'+pad(m/60)+':00</text>';
+p.sort((x,y)=>x.m-y.m);
+s+='<path d="'+p.map((q,i)=>(i?'L':'M')+X(q.m).toFixed(1)+' '+Y(q.l).toFixed(1)).join('')+'" fill="none" style="stroke:var(--teal)" stroke-width="2" stroke-linejoin="round"/>';
+if(p.length<60)p.forEach(q=>{s+='<circle cx="'+X(q.m).toFixed(1)+'" cy="'+Y(q.l).toFixed(1)+'" r="2.5" style="fill:var(--teal)"/>'});
+return s+'</svg>'};
+const renderCahaya=()=>{R('a-cah',()=>{const c=(S.cahaya||[]).find(x=>x.id==='terkini');
+if(!c||!Array.isArray(c.harian)||!c.harian.length)return kosong('Belum ada data cahaya (tunggu gambar S22 + sync 15 minit)');
+const hr=c.harian.slice().sort((x,y)=>String(y.hari).localeCompare(String(x.hari))),h0=hr.find(x=>x.hari===c.hari_terakhir)||hr[0],d0=pd(h0.hari),ini=h0.hari===ymd(today());
+const sep=num(h0.liputan_jam)!=null&&num(h0.liputan_jam)<8;
+let h='<div class="card"><div class="mut" style="margin-bottom:6px"><b>ANGGARAN</b> dari EXIF kamera (cahaya pantulan scene). Untuk banding relatif ja, bukan bacaan lux meter.</div>'+
+'<h3>Lux lawan masa — '+(ini?'hari ni':'data terakhir '+dm(d0))+'</h3>'+cartaLux(c.titik,1)+
+'<div class="row sp" style="margin-top:8px"><span>Lux max</span><b>'+(num(h0.lux_max)!=null?Math.round(h0.lux_max).toLocaleString('en-US'):'–')+' lux @ '+esc(h0.jam_max||'–')+'</b></div>'+
+'<div class="row sp"><span>Cerah &gt; 10k lux</span><b>'+fx(h0.jam_cerah_10k,1)+' jam'+(h0.mula_cerah&&h0.habis_cerah?' ('+esc(h0.mula_cerah)+'–'+esc(h0.habis_cerah)+')':'')+'</b></div>'+
+'<div class="row sp"><span>'+(sep?'DLI separa (anggaran)':'DLI anggaran')+'</span><b>'+fx(h0.dli_anggaran,1)+' mol/m²/hari</b></div>'+
+'<div class="row sp"><span>Liputan data</span><b>'+fx(h0.liputan_jam,1)+' jam</b></div>'+
+(sep?'<p class="mut" style="margin:6px 0 0">Liputan bawah 8 jam, jadi DLI ni separa (belum cukup hari).</p>':'')+
+'<p class="mut" style="margin:6px 0 0">Kaedah: '+esc(c.kaedah||'')+(c.dikemas?' · kemas '+esc(String(c.dikemas).replace('T',' ').slice(0,16)):'')+'</p></div>';
+h+='<div class="card scroll"><h3>Harian (14 hari)</h3><table><thead><tr><th>Hari</th><th>Lux max</th><th>Jam max</th><th>&gt;10k (jam)</th><th>DLI ang.</th><th>Liputan jam</th></tr></thead><tbody>'+
+hr.slice(0,14).map(x=>{const sp=num(x.liputan_jam)!=null&&num(x.liputan_jam)<8;return '<tr><td>'+dm(pd(x.hari))+'</td><td>'+(num(x.lux_max)!=null?Math.round(x.lux_max).toLocaleString('en-US'):'–')+'</td><td>'+esc(x.jam_max||'–')+'</td><td>'+fx(x.jam_cerah_10k,1)+'</td><td>'+fx(x.dli_anggaran,1)+(sp?' <span class="mut">(separa)</span>':'')+'</td><td>'+fx(x.liputan_jam,1)+'</td></tr>'}).join('')+'</tbody></table></div>';
+return h})};
 
 /* ---- gambar storage (signed URL, cache 50 minit, muat bila nampak ja) ---- */
 const SU={};let io=null;
@@ -567,7 +665,46 @@ const c=S.catatan.find(x=>x.id===y)||{},gm=(Array.isArray(c.gambar)?c.gambar:[])
 await tulis('catatan/'+y,()=>U.db.doc('catatan/'+y).update({gambar:gm,teks:c.teks||'',oleh:U.oleh,masa:new Date().toISOString()}));
 toast('Gambar ditambah');U.logTunda=0;renderLog()}catch(e){say('');toast('Tak dapat upload: '+(e&&e.message||e))}};
 
-/* ---- laporan mingguan (#laporan): 7 hari sampai hari ni ---- */
+/* ---- laporan harian (#laporan): data dari vems_laporan.py (laporan_harian/YYYYMMDD) ---- */
+const LH_TAHAP={amaran:['l-amaran','Amaran'],ok:['l-ok','OK'],info:['l-info','Info']};
+const renderLapHarian=()=>R('lh-isi',el=>{const L=(S.harian||[]).slice().sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+if(!L.length)return kosong('Belum ada laporan harian (siap pukul 5 petang)');
+const y=L.some(x=>x.id===U.lapHari)?U.lapHari:L[0].id,d=L.find(x=>x.id===y),p=d.plc||{},c=d.cahaya||{},pd0=pd(y);
+const mp=p.mode_pct||{},t=(l,v,s)=>'<div class="card tile"><div class="l mut">'+esc(l)+'</div><div class="v">'+v+'</div><div class="mut">'+(s||'')+'</div></div>';
+const ada=p.n_auto>0;
+/* v2 (Arif 18 Dis 12:29): kotak status + baris ringkas + Kena buat di atas, butiran dalam details */
+const rk=d.ringkasan||{},ab=d.air_baja||{},bj=ab.baja||{},bl=Array.isArray(rk.baris)?rk.baris:[],kb=Array.isArray(rk.kena_buat)?rk.kena_buat:[];
+const wn={merah:'l-kritikal',kuning:'l-amaran',hijau:'l-ok'}[rk.status]||'l-neutral';
+const dash=v=>v==null||v===''?'–':esc(v),fxn=(v,n)=>v==null?null:fx(v,n);
+const nA=Object.keys(bj).filter(k=>/(^|\s)[AB]$/i.test(k.trim())),mlAB=nA.map(k=>num(bj[k]&&bj[k].ml)),sdAB=nA.map(k=>num(bj[k]&&bj[k].saat));
+const mlJ=mlAB.some(v=>v!=null)?mlAB.reduce((a,v)=>a+(v||0),0):null,sdJ=sdAB.some(v=>v!=null)?sdAB.reduce((a,v)=>a+(v||0),0):null;
+const abSub=nA.map(k=>esc(k.trim().slice(-1).toUpperCase())+' '+dash(bj[k]&&bj[k].kali)+'×').join(' · ')||'–';
+const tb=(hd,rows)=>'<table class="lh-t"><thead><tr>'+hd.map(z=>'<th>'+esc(z)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(z=>'<td>'+dash(z)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const bn=Object.keys(bj),bb=ab.baki_botol_ml||{},se=Array.isArray(ab.sasaran_ec_masa)?ab.sasaran_ec_masa:[];
+let dt='<h3>Catatan</h3>'+((d.catatan||[]).length?'<ul>'+d.catatan.map(x=>{const m=LH_TAHAP[x.tahap]||['l-neutral',String(x.tahap||'–')];return '<li><span class="chip '+m[0]+'">'+esc(m[1])+'</span><p>'+esc(x.teks)+'</p></li>'}).join('')+'</ul>':kosong('Takdak catatan'));
+dt+='<h3>Air</h3>'+tb(['Butiran','Nilai'],[['Paras akhir (L)',fxn(ab.paras_akhir_l,1)],['Paras min / max (L)',fx(ab.paras_min_l,1)+' / '+fx(ab.paras_max_l,1)],['Isi (kali / saat)',(ab.isi_kali==null?'–':ab.isi_kali)+' / '+(ab.isi_saat==null?'–':ab.isi_saat)],['Isi diukur (L)',fxn(ab.isi_diukur_l,1)],['Isi anggaran (L)',fxn(ab.isi_anggaran_l,1)],['Guna air (L)',fxn(ab.guna_air_l,1)],['Guna air (L/jam)',fxn(ab.guna_air_l_sejam,2)],['Jam ukur guna air',ab.guna_air_jam_ukur],['EC awal / akhir hari',fx(ab.ec_awal_hari,2)+' / '+fx(ab.ec_akhir,2)]]);
+dt+='<h3>Baja</h3>'+(bn.length?tb(['Cecair','Kali','Saat','mL'],bn.map(k=>{const o=bj[k]||{};return [k,o.kali,o.saat,fxn(o.ml,0)]})):kosong('Takdak data baja'))+(num(ab.baja_ab_ml_per_l)!=null?'<p class="mut">A+B: '+esc(fx(ab.baja_ab_ml_per_l,2))+' mL/L</p>':'');
+dt+='<h3>Baki botol</h3>'+(Object.keys(bb).length?tb(['Botol','Baki (mL)'],Object.keys(bb).map(k=>[k,fxn(bb[k],0)])):kosong('Takdak data botol'));
+dt+='<h3>Sasaran EC ikut masa</h3>'+(se.length?tb(['Masa','EC (mS)'],se.map(s=>[s.masa,fxn(s.ec,2)])):kosong('Takdak jadual sasaran'));
+let h='<div class="lh"><label for="lh-pilih">Tarikh</label><select id="lh-pilih">'+L.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===y?' selected':'')+'>'+esc(dm(pd(x.id)))+'/'+esc(String(x.id).slice(0,4))+(x.id===L[0].id?' (terbaru)':'')+'</option>').join('')+'</select>'+
+'<p class="mut">'+esc(d.tanaman||'')+(d.hst!=null?' · HST '+esc(d.hst):'')+' · data sampai '+esc(d.hingga||'–')+(d.dijana?' · dijana '+esc(fm(d.dijana)):'')+'</p>';
+if(rk.tajuk)h+='<div class="lh-st '+wn+'" role="status">'+esc(rk.tajuk)+'</div>';
+if(bl.length)h+='<ul class="lh-b">'+bl.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>';
+if(kb.length)h+='<h3>Kena buat</h3><ol class="lh-k">'+kb.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ol>';
+h+='<div class="tg">'+
+t('Air dalam tangki',num(ab.paras_akhir_l)==null?'–':esc(fx(ab.paras_akhir_l,1))+' L','min '+esc(fx(ab.paras_min_l,1))+' · max '+esc(fx(ab.paras_max_l,1))+' L')+
+t('Baja A+B',mlJ!=null?esc(fx(mlJ,0))+' mL':sdJ!=null?esc(fx(sdJ,0))+' s':'–',(mlJ==null&&sdJ!=null?'mL belum ada · ':'')+abSub)+
+t('EC purata AUTO',ada?fx(p.auto_ec_purata,2):'–','mS/cm'+(num(p.sasaran_ec)!=null?' · sasaran '+fx(p.sasaran_ec,2):'')+(num(p.auto_ec_band_pct)!=null?' · band '+fx(p.auto_ec_band_pct,0)+' %':''))+
+t('pH purata AUTO',ada?fx(p.auto_ph_purata,2):'–',(num(p.sasaran_ph)!=null?'sasaran '+fx(p.sasaran_ph,1):'')+(num(p.auto_ph_band_pct)!=null?' · band '+fx(p.auto_ph_band_pct,0)+' %':''))+
+t('Suhu reservoir max',num(p.suhu_max)==null?'–':fx(p.suhu_max,1)+' °C',p.suhu_jam_max?'pukul '+esc(p.suhu_jam_max):'')+
+t('Cahaya max',num(c.lux_max)!=null?Math.round(c.lux_max).toLocaleString('en-US')+' lux':'–',(c.jam_max?'pukul '+esc(c.jam_max)+' · ':'')+'anggaran EXIF')+
+t('DLI anggaran',num(c.dli_anggaran)==null?'–':fx(c.dli_anggaran,1),'mol/m²'+(num(c.liputan_jam)!=null&&c.liputan_jam<8?' · separa ('+fx(c.liputan_jam,1)+' jam data)':''))+
+t('Mod AUTO',num(mp.AUTO)!=null?fx(mp.AUTO,0)+' %':'–',p.auto_mula?'mula '+esc(p.auto_mula):'')+'</div>';
+h+='<details class="card lh-d"><summary>Butiran penuh</summary>'+dt+'</details>'+
+'<div class="card"><h3>Graf EC · pH · suhu · cahaya</h3>'+(d.graf?'<img data-p="'+esc(d.graf)+'" alt="Graf harian '+dm(pd0)+'" loading="lazy">':kosong('Takde graf'))+'</div>'+
+'<div class="card"><h3>Pokok'+(d.pokok&&d.pokok.masa?' · '+esc(d.pokok.masa):'')+(d.pokok&&num(d.pokok.peratus_hijau_median)!=null?' · hijau '+fx(d.pokok.peratus_hijau_median,1)+' %':'')+'</h3>'+(d.pokok_gambar?'<img data-p="'+esc(d.pokok_gambar)+'" alt="Gambar pokok '+dm(pd0)+'" loading="lazy">':kosong('Takde gambar pokok'))+'</div></div>';
+el.innerHTML=h;lazy(el)});
+
 const laporan=()=>{const T=today(),ds=[];for(let i=6;i>=0;i--)ds.push(addD(T,-i));
 const tr=ds.map(d=>S.trend.find(x=>(x.hari||x.id)===ymd(d))).filter(Boolean),ada=tr.filter(t=>adaData({t}));
 const penuhH=tr.filter(t=>num(t.liputan_jam)>=20&&adaData({t})).length;
@@ -621,7 +758,7 @@ if(U.db&&!U.got){b.innerHTML='<div class="bnr ok">Tunggu data sampai…</div>'}
 else if(U.late&&!U.got){b.innerHTML='<div class="bnr">Data belum sampai.</div>'}
 else b.innerHTML='';
 const j=S.meta&&S.meta.dijana;$('sync').textContent='Data sampai '+(j?fm(j):'–')};
-const renderAll=()=>{try{renderBanner()}catch(e){}renderUtama();renderV2();renderProjek();renderHmi();renderAnalisis();try{renderLog()}catch(e){}renderLaporan()};
+const renderAll=()=>{try{renderBanner()}catch(e){}renderUtama();renderV2();renderProjek();renderHmi();renderAnalisis();try{renderCahaya()}catch(e){}try{renderLog()}catch(e){}try{renderLapHarian()}catch(e){}renderLaporan()};
 let rt=0;const render=()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(renderAll)};
 
 /* ---- dialog tiket ---- */
@@ -642,6 +779,7 @@ h+='<label for="dt-komen">Komen baru</label><textarea id="dt-komen"></textarea><
 showDlg(h);$('dlg').dataset.key=tkey(t);
 if(!U.admin)$('dlg').querySelectorAll('.chips,[data-act=bukti],[data-act=komen],label[for=dt-ref],#dt-ref,label[for=dt-nota],#dt-nota,label[for=dt-komen],#dt-komen').forEach(x=>x.remove())};
 
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='lh-pilih'){U.lapHari=e.target.value;try{renderLapHarian()}catch(x){}}});
 /* ---- klik ---- */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,k=b.dataset.key;
 try{
@@ -659,6 +797,9 @@ else if(a==='tiket')bukaTiket(k);
 else if(a==='tiketbaru')bukaTiketBaru();
 else if(a==='simpanbaru')await simpanBaru();
 else if(a==='tutup')closeDlg();
+else if(a==='alsemua'){U.alSemua=!U.alSemua;renderAlarm()}
+else if(a==='alminta')alarmSahkan();
+else if(a==='alya')await alarmHantar();
 else if(a==='lulus')await ubahStatus(k,'done');
 else if(a==='tolak')await ubahStatus(k,'doing');
 else if(a==='st')await ubahStatus(k,b.dataset.s);
@@ -717,7 +858,7 @@ tutup:()=>{mati=true;clearTimeout(tm);clearInterval(tv);document.removeEventList
 if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}Object.keys(LK).forEach(k=>delete LK[k]);Object.keys(LD).forEach(k=>delete LD[k])}}};
 
 /* ---- login / peranan ---- */
-const TULIS=['tiketbaru','simpanbaru','lulus','tolak','st','komen','bukti','catsimpan'];
+const TULIS=['alminta','alya','tiketbaru','simpanbaru','lulus','tolak','st','komen','bukti','catsimpan'];
 const cfg=window.VEMS_CONFIG||{};
 let sb=null,bip=null,tmKosong=0;
 const AB=$('auth-b');
@@ -744,7 +885,7 @@ if(error){amsg(rangkai(error)?'Tak dapat sambung. Cuba lagi.':'Tak dapat tukar: 
 U.rec=false;toast('Password dah ditukar');const r=await sb.auth.getSession();if(r.data&&r.data.session)masuk(r.data.session);else tunjukAuth('login')}})});
 
 const reset=()=>{if(U.db){try{U.db.tutup()}catch(e){}}U.db=undefined;U.got=0;U.late=false;U.uid=null;U.admin=false;
-Object.assign(S,{meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[]});
+Object.assign(S,{alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[]});
 U.draf={};U.topeng={};$('btn-notif').hidden=true;
 clearTimeout(tmKosong);closeDlg()};
 const keluarUi=()=>{reset();tunjukAuth('login')};
@@ -767,8 +908,8 @@ U.db=db;U.got=0;U.late=false;renderBanner();
 const sub=(ref,fn)=>{try{ref.onSnapshot(s=>{try{U.got++;fn(s)}catch(e){}render()},()=>{})}catch(e){}};
 const kol=(n,k)=>sub(db.collection(n),s=>{S[k]=s.docs.map(d=>Object.assign({id:d.id},JSON.parse(JSON.stringify(d.data()||{}))))});
 const dok=(p,k)=>sub(db.doc(p),s=>{S[k]=s.exists?JSON.parse(JSON.stringify(s.data())):null});
-dok('meta/sync','meta');dok('hmi/snapshot','hmi');dok('hmi/live','live');dok('pelan/semasa','pelan');dok('perjalanan/v1','v1');dok('v2/fasa','v2');
-kol('trend','trend');kol('kamera','kamera');kol('tiket','tiket');kol('milestone','milestone');kol('keputusan','keputusan');kol('aktiviti','aktiviti');kol('release','release');kol('catatan','catatan');
+dok('meta/sync','meta');dok('hmi/snapshot','hmi');dok('hmi/live','live');dok('alarm/terkini','alarm');dok('alarm/sejarah','alsej');dok('perintah/alarm_ack','ack');dok('pelan/semasa','pelan');dok('perjalanan/v1','v1');dok('v2/fasa','v2');
+kol('trend','trend');kol('kamera','kamera');kol('tiket','tiket');kol('milestone','milestone');kol('keputusan','keputusan');kol('aktiviti','aktiviti');kol('release','release');kol('catatan','catatan');kol('cahaya','cahaya');kol('laporan_harian','harian');
 tmKosong=setTimeout(()=>{if(!U.got){U.late=true;renderBanner()}},10000)};
 
 /* ---- PWA ---- */
