@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VEMS Vextron</title>
-<meta name="theme-color" content="#0b4f5c">
+<meta name="theme-color" content="#102f34">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -188,31 +188,59 @@ main{order:2;width:100%}
 .sk.tak{opacity:.55;filter:grayscale(1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="vems.css">
+<script src="centre.js"></script>
 </head>
 <body class="lock">
-<div id="auth"><div class="aband">VEXTRON<span>VEMS</span></div><div class="kotak" id="auth-b"><p class="mut">Memuatkan…</p></div></div>
-<header class="band"><div class="in"><span class="logo">VEXTRON</span><span class="nm">VEMS</span><span id="mod" class="chip l-info" hidden>Mod lihat ja</span><span class="sy" id="sync">Data sampai –</span><span class="usr" id="usr"></span><button type="button" id="btn-notif" data-act="notif" hidden>Hidupkan notifikasi</button><button type="button" id="btn-pasang" data-act="pasang" hidden>Pasang app</button><button type="button" data-act="keluar">Log keluar</button></div></header>
-<div id="nota-ios" hidden><div class="bnr ok row sp"><span>iPhone: tekan Share → Add to Home Screen untuk pasang app.</span><button type="button" data-act="tutupios">Tutup</button></div></div>
+<div id="auth"><div class="login-brand"><span><svg class="vx-mark" aria-hidden="true" viewBox="0 0 36 34"><path d="M1 3h9l9 16L28 3h7L19 32h-2z" fill="currentColor"/><path d="M14 3h10l-5 9z" fill="#55cfaa"/></svg> VEXTRON</span><div><small>VEMS</small><h1>Pusat operasi</h1><p>Pembangunan mesin dan pemantauan ladang</p></div></div><div class="kotak" id="auth-b"><p class="mut">Memuatkan…</p></div></div>
+<header class="band"><div class="in"><a href="#utama" class="vx-logo"><svg class="vx-mark" aria-hidden="true" viewBox="0 0 36 34"><path d="M1 3h9l9 16L28 3h7L19 32h-2z" fill="currentColor"/><path d="M14 3h10l-5 9z" fill="#55cfaa"/></svg> VEXTRON <span>VEMS</span></a>
+<span id="mod" class="chip l-info" hidden>Mod lihat sahaja</span><span class="sy" id="sync">Menunggu data</span>
+<details class="vx-account"><summary aria-label="Akaun dan tetapan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg></summary>
+<div><span class="usr" id="usr"></span><button type="button" id="btn-notif" data-act="notif" hidden>Hidupkan notifikasi</button><button type="button" id="btn-pasang" data-act="pasang" hidden>Pasang app</button><button type="button" data-act="keluar">Log keluar</button></div></details></div></header>
+<div id="nota-ios" hidden><div class="bnr ok row sp"><span>iPhone · Share → Add to Home Screen untuk pasang app.</span><button type="button" data-act="tutupios">Tutup</button></div></div>
 <nav aria-label="Menu utama">
 <a href="#utama" data-r="utama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Utama</a>
-<a href="#v2" data-r="v2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h8"/></svg>V2</a>
 <a href="#projek" data-r="projek"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>Projek</a>
-<a href="#hmi" data-r="hmi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>HMI</a>
-<a href="#analisis" data-r="analisis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l5-6 4 4 6-8"/></svg>Analisis</a>
+<a href="#ai" data-r="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16H9l-6 4V6q0-2 2-2h12q3 0 3 3v7q0 2-2 2Z"/><path d="M8 10h7M11.5 7v6"/></svg>Tanya AI</a>
+<a href="#fail" data-r="fail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6l3 3h9v12H3zM3 11h18"/></svg>Fail</a>
+<a href="#hmi" data-r="hmi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Ladang</a>
 </nav>
 <main>
 <div id="banner"></div>
-
-<section class="tab" data-tab="utama" aria-label="Utama">
+<div id="vx-sub"></div>
+<section class="tab vx" data-tab="utama" aria-label="Utama"><div id="vx-home"><p class="mut">Ringkasan belum dimuatkan. <a href="#projek">Buka tiket</a> atau <a href="#hmi">lihat HMI</a>.</p></div></section>
+<section class="tab vx" data-tab="ai" aria-label="Tanya AI">
+<div class="vx-head"><h1>Tanya AI</h1><span id="vx-pulse"></span></div>
+<div id="vx-noaccess" hidden>Ruang AI untuk admin sahaja.</div>
+<div id="vx-private" hidden>
+<div id="vx-engines"></div>
+<div class="vx-chat-grid"><div>
+<div id="vx-feed" aria-label="Perbualan" role="log" aria-live="polite"></div>
+<form id="vx-ask" class="vx-composer">
+<div id="vx-reply"></div>
+<textarea id="vx-prompt" maxlength="4000" rows="2" placeholder="Tanya atau bagi arahan…" aria-label="Arahan atau soalan" required></textarea>
+<div class="vx-controls"><select aria-label="Pilih enjin" id="vx-engine"><option value="auto">Auto</option><option value="claude">Claude</option><option value="codex">Codex</option><option value="local">Lokal</option><option value="pair">Claude + Codex</option></select>
+<select aria-label="Jenis kerja" id="vx-kind"><option value="chat">Sembang</option><option value="doc">Dokumen</option><option value="diagram">Lakaran</option></select>
+<button class="pri" type="submit" id="vx-send" aria-label="Hantar">Hantar ↑</button></div>
+<p id="vx-msg" role="status"></p></form>
+</div><aside><div class="vx-box"><h3>Tanya, tak guna usage</h3>
+<button data-vx="brief">Ringkasan projek</button><button data-vx="stuck">Apa yang tersekat?</button><button data-vx="recent">Fail terkini</button>
+</div><div class="vx-box"><h3>Konteks kerja</h3>
+<label for="vx-area">Bidang</label><select id="vx-area"></select>
+<label for="vx-ticket">Tiket berkaitan</label><select id="vx-ticket"></select>
+<p class="mut">Auto pilih Claude atau GPT ikut baki usage. Semak draf sebelum terbit. Chat ni tak boleh kawal PLC.</p>
+</div></aside></div></div></section>
+<section class="tab vx" data-tab="fail" aria-label="Fail">
+<div class="vx-head"><h1>Fail projek</h1><button class="pri" id="vx-newfile" data-vx="upload" hidden>+ Terbit fail</button></div>
+<div id="vx-file-msg" role="status"></div>
+<div class="vx-tools"><input id="vx-query" type="search" placeholder="Cari tajuk, tiket atau revisi" aria-label="Cari fail"><select id="vx-filter" aria-label="Tapis fail"></select></div>
+<div id="vx-library"></div></section>
+<section class="tab" data-tab="kebun" aria-label="Keadaan ladang">
 <div class="full"><div class="in" id="hero"></div></div>
 <h2>Penemuan</h2><div id="u-pen"></div>
-<h2>Tunggu hang</h2><div id="u-tunggu"></div>
-<h2>Tersangkut</h2><div id="u-blok"></div>
-<h2>Aktiviti terkini</h2><div id="u-akt"></div>
 </section>
-
 <section class="tab" data-tab="v2" aria-label="V2">
-<h2>V2: mesin autodos untuk apa ja keperluan ladang</h2>
+<h2>Pelan pembangunan V2</h2>
 <div class="chips" role="group" aria-label="Pelan"><button type="button" data-act="v2mode" data-m="pro" aria-pressed="true">Pro</button><button type="button" data-act="v2mode" data-m="max" aria-pressed="false">Max</button></div>
 <div id="v2-gantt" class="card"></div>
 <h2>Keputusan V2</h2><div id="v2-kep"></div>
@@ -222,12 +250,15 @@ main{order:2;width:100%}
 </section>
 
 <section class="tab" data-tab="projek" aria-label="Projek">
-<h2>Projek</h2>
+<div id="vx-work" class="vx"></div>
+<h2>Tiket projek</h2>
 <div class="row sp"><div class="chips" id="p-chip" role="group" aria-label="Tapis projek"></div><button type="button" class="pri" data-act="tiketbaru" id="btn-baru">+ Tiket</button></div>
 <label for="q-cari">Cari tiket</label><input id="q-cari" type="search" placeholder="Kunci, tajuk, pemilik">
 <div class="row" style="margin:12px 0 4px"><button type="button" data-act="prev" aria-label="Lajur sebelum">&#8249; Prev</button><button type="button" data-act="next" aria-label="Lajur seterusnya">Next &#8250;</button></div>
 <div class="kbw"><div id="kanban" class="kb"></div></div>
-<h2>Timeline</h2><div id="p-tl" class="card"></div>
+<div class="vx-deck"><div><h2>Perlu tindakan</h2><div id="u-tunggu"></div></div><div><h2>Tersekat</h2><div id="u-blok"></div></div></div>
+<h2>Aktiviti terkini</h2><div id="u-akt"></div>
+<h2>Garis masa</h2><div id="p-tl" class="card"></div>
 <h2>Pasukan</h2><div id="p-tim" class="grid"></div>
 </section>
 
@@ -372,6 +403,7 @@ if(k.length>=2&&sm){const a=k[k.length-1],b=k[k.length-2];if(dd(b.d,a.d)===1&&dd
 if(k.length>=5){const c=korelasi(k.map(y=>y.x));const best=c.filter(z=>z.r!=null).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r))[0];if(best)add('info','Korelasi paling kuat: '+best.nama,'r = '+best.r.toFixed(2)+' (n = '+best.n+'). Korelasi bukan sebab.','kamera '+k.length+' hari')}});
 tryF(()=>{/* 11 peringatan */
 if(!P.next)return;const n=dd(T,P.next.d);if(n>=0&&n<=3){const b=P.next.x;add('info','Peringkat seterusnya lagi '+n+' hari','Lagi '+n+' hari: '+esc0(b.kod)+' ('+dm(P.next.d)+'), EC '+(num(b.ec)==null?'air paip':fx(b.ec,2))+' / pH '+fx(b.ph,1)+'. Semak tanda: '+esc0(b.tanda||'–')+'.','pelan '+esc0(b.kod))}});
+if(!out.length&&!(S.hmi||S.live))add('info','Menunggu bacaan','Status ladang belum dapat disahkan.','');
 if(!out.length)add('ok','Semua dalam had','Takde apa-apa yang perlu perhatian.','');
 return out.sort((a,b)=>LV[a.tahap]-LV[b.tahap])};
 const esc0=v=>v==null?'':String(v);
@@ -1029,7 +1061,7 @@ if(U.db&&!U.got){b.innerHTML='<div class="bnr ok">Tunggu data sampai…</div>'}
 else if(U.late&&!U.got){b.innerHTML='<div class="bnr">Data belum sampai.</div>'}
 else b.innerHTML='';
 const j=S.meta&&S.meta.dijana;$('sync').textContent='Data sampai '+(j?fm(j):'–')};
-const renderAll=()=>{try{renderBanner()}catch(e){}renderUtama();renderV2();renderProjek();renderHmi();renderAnalisis();try{renderCahaya()}catch(e){}try{renderLog()}catch(e){}try{renderLapHarian()}catch(e){}try{renderV4()}catch(e){}renderLaporan()};
+const renderAll=()=>{try{renderBanner()}catch(e){}renderUtama();renderV2();renderProjek();renderHmi();renderAnalisis();try{renderCahaya()}catch(e){}try{renderLog()}catch(e){}try{renderLapHarian()}catch(e){}try{renderV4()}catch(e){}renderLaporan();centre?.refresh()};
 let rt=0;const render=()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(renderAll)};
 
 /* ---- dialog tiket ---- */
@@ -1043,6 +1075,7 @@ try{await tulis('tiket/'+key,()=>db.doc('tiket/'+key).set(o));await aktiviti(U.o
 const bukaTiket=key=>{const t=tiketBy(key);if(!t)return;const kp=num(t.keutamaan)||3;
 let h='<h3 id="ov-t">'+esc(tkey(t))+' '+esc(t.tajuk)+'</h3><div class="mut">'+esc(t.projek)+' · '+esc(t.pemilik||'–')+' · P'+kp+' · due '+esc(t.due||'–')+' · '+esc(ST[t.status]||t.status)+'</div><p>'+esc(t.butiran||'')+'</p>';
 h+='<div class="chips" role="group" aria-label="Tukar status">'+STK.map(s=>'<button type="button" data-act="st" data-key="'+esc(tkey(t))+'" data-s="'+s+'" aria-pressed="'+(t.status===s)+'">'+esc(ST[s])+'</button>').join('')+'</div><div id="dt-msg" class="mut"></div>';
+if(U.admin&&centre)h+=centre.ticketTools(t);
 h+='<h3>Bukti</h3>'+((t.bukti&&t.bukti.length)?t.bukti.map(b=>{const r=String(b.ref||'');return '<div class="card">'+(/^https:\/\//.test(r)?'<a href="'+esc(r)+'" target="_blank" rel="noopener noreferrer">'+esc(r)+'</a>':esc(r))+'<div>'+esc(b.nota||'')+'</div><div class="mut">'+esc(b.masa?fm(b.masa):'')+'</div></div>'}).join(''):'<p class="mut">Belum ada bukti.</p>');
 h+='<label for="dt-ref">Ref (hash commit / path / link)</label><input id="dt-ref" autocomplete="off"><label for="dt-nota">Nota bukti</label><input id="dt-nota" autocomplete="off"><button type="button" data-act="bukti" data-key="'+esc(tkey(t))+'" style="margin-top:8px">Tambah bukti</button>';
 h+='<h3 style="margin-top:16px">Komen</h3>'+((t.komen&&t.komen.length)?t.komen.map(k=>'<div class="card"><b>'+esc(k.oleh)+'</b> <span class="mut">'+esc(k.masa?fm(k.masa):'')+'</span><div>'+esc(k.teks)+'</div></div>').join(''):'<p class="mut">Belum ada komen.</p>');
@@ -1095,11 +1128,11 @@ document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classL
 document.addEventListener('focusout',()=>setTimeout(()=>{if(U.logTunda)renderLog()},300));
 
 /* ---- route ---- */
-const ROUTES=['utama','v2','projek','hmi','analisis','laporan'];
+const ROUTES=['utama','ai','fail','kebun','v2','projek','hmi','analisis','laporan'];
 const route=()=>{const r=(location.hash||'#utama').slice(1);const k=ROUTES.includes(r)?r:'utama';
 document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.dataset.tab===k));
 document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.r===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-window.scrollTo(0,0)};
+centre?.navigate(k);window.scrollTo(0,0)};
 addEventListener('hashchange',route);
 
 /* ---- adapter Supabase: interface sama macam db artifact v0.1 ---- */
@@ -1160,29 +1193,30 @@ else if(f.id==='f-baru'){const {error}=await sb.auth.updateUser({password:$('a-p
 if(error){amsg(rangkai(error)?'Tak dapat sambung. Cuba lagi.':'Tak dapat tukar: '+error.message);return}
 U.rec=false;toast('Password dah ditukar');const r=await sb.auth.getSession();if(r.data&&r.data.session)masuk(r.data.session);else tunjukAuth('login')}})});
 
-const reset=()=>{if(U.db){try{U.db.tutup()}catch(e){}}U.db=undefined;U.got=0;U.late=false;U.uid=null;U.admin=false;
-Object.assign(S,{alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[]});
-U.draf={};U.topeng={};$('btn-notif').hidden=true;
+const reset=()=>{centre?.stop();document.querySelector('.vx-account').open=false;if(U.db){try{U.db.tutup()}catch(e){}}U.db=undefined;U.got=0;U.late=false;U.uid=null;U.admin=false;
+Object.assign(S,{alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],kc:[],cahaya:[],harian:[],sp:null});
+U.draf={};U.topeng={};U.tiketLoaded=false;U.lapHari=null;U.cadHari=null;$('usr').textContent='';$('btn-notif').hidden=true;
 clearTimeout(tmKosong);closeDlg()};
 const keluarUi=()=>{reset();tunjukAuth('login')};
 
-const masuk=async ses=>{const u=ses.user;if(U.uid===u.id)return;U.uid=u.id;
+const masuk=async ses=>{const u=ses.user;if(U.uid===u.id)return;if(U.uid)reset();U.uid=u.id;
 let pr=null;
 try{const r=await sb.from('profil').select('peranan,emel').eq('user_id',u.id).maybeSingle();if(r.error)throw new Error(r.error.message);pr=r.data}
 catch(e){tunjukAuth('akses','Tak dapat semak akses: '+(e&&e.message||e));return}
 if(!pr||(pr.peranan!=='admin'&&pr.peranan!=='viewer')){tunjukAuth('akses');return}
+if(U.uid!==u.id)return;
 U.admin=pr.peranan==='admin';U.emel=pr.emel||u.email||'';
 const au=String(cfg.adminUtama||'').toLowerCase();
 U.oleh=U.admin&&(!au||au===U.emel.toLowerCase())?'Arif':(U.emel.split('@')[0]||'pengguna');
 document.body.classList.remove('lock');document.body.classList.toggle('view',!U.admin);$('auth').hidden=true;
 $('usr').textContent=U.emel;$('mod').hidden=U.admin;if(!U.admin)$('mod').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO.info+'</svg>Mod lihat ja';
-mulaData();renderAll();notifPapar()};
+mulaData();centre?.start(sb);renderAll();notifPapar()};
 
 const mulaData=()=>{
 const db=buatDb(sb,(()=>{let l=0;return e=>{if(Date.now()-l>60000){l=Date.now();toast('Tak dapat ambil data: '+(e&&e.message||e))}}})());
-U.db=db;U.got=0;U.late=false;renderBanner();
+U.db=db;U.tiketLoaded=false;U.got=0;U.late=false;renderBanner();
 const sub=(ref,fn)=>{try{ref.onSnapshot(s=>{try{U.got++;fn(s)}catch(e){}render()},()=>{})}catch(e){}};
-const kol=(n,k)=>sub(db.collection(n),s=>{S[k]=s.docs.map(d=>Object.assign({id:d.id},JSON.parse(JSON.stringify(d.data()||{}))))});
+const kol=(n,k)=>sub(db.collection(n),s=>{if(k==='tiket')U.tiketLoaded=true;S[k]=s.docs.map(d=>Object.assign({id:d.id},JSON.parse(JSON.stringify(d.data()||{}))))});
 const dok=(p,k)=>sub(db.doc(p),s=>{S[k]=s.exists?JSON.parse(JSON.stringify(s.data())):null});
 dok('meta/sync','meta');dok('hmi/snapshot','hmi');dok('hmi/live','live');dok('alarm/terkini','alarm');dok('alarm/sejarah','alsej');dok('perintah/alarm_ack','ack');dok('perintah/setpoint','sp');dok('pelan/semasa','pelan');dok('perjalanan/v1','v1');dok('v2/fasa','v2');
 kol('trend','trend');kol('kamera','kamera');kol('tiket','tiket');kol('milestone','milestone');kol('keputusan','keputusan');kol('aktiviti','aktiviti');kol('release','release');kol('catatan','catatan');kol('cahaya','cahaya');kol('laporan_harian','harian');kol('keputusan_cadangan','kc');
@@ -1196,6 +1230,8 @@ if(ios&&!localStorage.getItem('vems-ios-nota'))$('nota-ios').hidden=false}catch(
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 
 /* ---- mula ---- */
+const centre=window.VemsCentre?.({S,U,$,esc,ST,tkey,hmiNow,showDlg,closeDlg,toast,fx,bukaTiket,bukaTiketBaru});
+
 route();renderAll();
 if(!cfg.url||!cfg.anonKey)tunjukAuth('setup','Belum setup: isi config.js (URL + anon/publishable key).');
 else if(!window.supabase||!window.supabase.createClient)tunjukAuth('setup','Tak dapat muat library Supabase. Semak internet, pastu refresh.');
@@ -1203,7 +1239,7 @@ else{
 sb=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});
 /* jangan await panggilan Supabase terus dalam callback ni (boleh deadlock), so tangguh dengan setTimeout */
 sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{
-if(ev==='PASSWORD_RECOVERY'){U.rec=true;tunjukAuth('baru');return}
+if(ev==='PASSWORD_RECOVERY'){reset();U.rec=true;tunjukAuth('baru');return}
 if(U.rec)return;
 if(ses&&ses.user)masuk(ses);
 else if(ev==='SIGNED_OUT'||ev==='INITIAL_SESSION')keluarUi()},0)})}

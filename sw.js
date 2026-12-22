@@ -1,7 +1,7 @@
-/* Service worker VEMS. Cache 'vems-v3'. Naik versi nama cache bila ubah senarai precache. */
-const CACHE = 'vems-v3';
+/* Service worker VEMS. Cache 'vems-v4-centre'. Naik versi nama cache bila ubah senarai precache. */
+const CACHE = 'vems-v4-centre';
 const SB_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js';
-const PRECACHE = ['./', 'index.html', 'config.js', 'manifest.webmanifest',
+const PRECACHE = ['./', 'index.html', 'vems.css', 'centre.js', 'config.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', SB_JS];
 
 self.addEventListener('install', e => {
@@ -9,7 +9,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^vems-v/.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 const rangkaiFirst = async req => {
@@ -68,7 +68,7 @@ self.addEventListener('fetch', e => {
   }
   if (u.origin === location.origin) {
     /* config.js network-first juga: kalau Arif ubah url/key, jangan tersangkut versi lama */
-    e.respondWith(u.pathname.endsWith('/config.js') ? rangkaiFirst(req) : cacheFirst(req)); return;
+    e.respondWith(/\/(config\.js|centre\.js|vems\.css)$/.test(u.pathname) ? rangkaiFirst(req) : cacheFirst(req)); return;
   }
   if (req.url === SB_JS) e.respondWith(cacheFirst(req));
 });
