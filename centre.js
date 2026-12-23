@@ -136,7 +136,7 @@ window.VemsCentre = function ({S,U,$,esc:e,ST,tkey,hmiNow,showDlg,closeDlg,toast
   }
   function navigate(k){
     page=k;
-    const farm={hmi:'HMI',kebun:'Tanaman',analisis:'Analisis',laporan:'Laporan'};
+    const farm={hmi:'HMI',pokok:'Pokok',kebun:'Tanaman',analisis:'Analisis',laporan:'Laporan'};
     const group=Object.hasOwn(farm,k)?farm:['projek','v2'].includes(k)?{projek:'Tiket & pasukan',v2:'Pelan V2'}:null;
     set('vx-sub',group?'<div class="vx-subnav">'+Object.entries(group).map(([v,n])=>'<a href="#'+v+'" '+(v===k?'aria-current="page"':'')+'>'+n+'</a>').join('')+'</div>':'');
     if(group)document.querySelector('nav a[data-r="'+Object.keys(group)[0]+'"]').setAttribute('aria-current','page');

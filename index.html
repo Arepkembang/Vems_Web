@@ -208,7 +208,7 @@ main{order:2;width:100%}
 <main>
 <div id="banner"></div>
 <div id="vx-sub"></div>
-<section class="tab vx" data-tab="utama" aria-label="Utama"><a href="greenhouse.html" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin:0 0 14px;text-decoration:none;color:inherit"><span><b>V2 belakang rumah</b><br><span class="mut">Pelan, senarai beli, supplier, cara pasang</span></span><span style="font-weight:700;color:var(--teal)">Buka</span></a><div id="vx-home"><p class="mut">Ringkasan belum dimuatkan. <a href="#projek">Buka tiket</a> atau <a href="#hmi">lihat HMI</a>.</p></div></section>
+<section class="tab vx" data-tab="utama" aria-label="Utama"><a href="greenhouse.html" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin:0 0 14px;text-decoration:none;color:inherit"><span><b>V2 belakang rumah</b><br><span class="mut">Pelan, senarai beli, supplier, cara pasang</span></span><span style="font-weight:700;color:var(--teal)">Buka</span></a><div id="pk-kad"></div><div id="vx-home"><p class="mut">Ringkasan belum dimuatkan. <a href="#projek">Buka tiket</a> atau <a href="#hmi">lihat HMI</a>.</p></div></section>
 <section class="tab vx" data-tab="ai" aria-label="Tanya AI">
 <div class="vx-head"><h1>Tanya AI</h1><span id="vx-pulse"></span></div>
 <div id="vx-noaccess" hidden>Ruang AI untuk admin sahaja.</div>
@@ -238,6 +238,9 @@ main{order:2;width:100%}
 <section class="tab" data-tab="kebun" aria-label="Keadaan ladang">
 <div class="full"><div class="in" id="hero"></div></div>
 <h2>Penemuan</h2><div id="u-pen"></div>
+</section>
+<section class="tab" data-tab="pokok" aria-label="Pokok">
+<h2 style="margin-top:0">Pokok hari ke hari</h2><div id="pk-isi"></div>
 </section>
 <section class="tab" data-tab="v2" aria-label="V2">
 <h2>Pelan pembangunan V2</h2>
@@ -281,7 +284,7 @@ main{order:2;width:100%}
 <h2>Penemuan</h2><div id="a-pen"></div>
 <h2>Kajian cahaya</h2><div id="a-cah"></div>
 <h2>Log harian</h2><div id="a-log"></div>
-<h2>Tumbesaran (kamera S22)</h2><div id="a-kam"></div>
+<h2>Tumbesaran (S22, data lama)</h2><p class="mut">Gambar dan analisis baru ada dalam <a href="#pokok">Pokok</a>.</p><div id="a-kam"></div>
 <h2>Trend 30 hari</h2>
 <div class="card"><h3>EC purata (jalur min–max)</h3><div id="a-c-ec" class="chart"></div></div>
 <div class="card"><h3>pH purata (jalur min–max)</h3><div id="a-c-ph" class="chart"></div></div>
@@ -334,7 +337,7 @@ kritikal:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.2 12.8l-1.4 1.4-2.8-2.
 info:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>',
 neutral:'<circle cx="12" cy="12" r="6"/>'};
 const chip=(lv,txt)=>'<span class="chip l-'+esc(lv)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(ICO[lv]||ICO.neutral)+'</svg>'+esc(txt==null?LBL[lv]:txt)+'</span>';
-const S={alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],cahaya:[],harian:[]};
+const S={alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],cahaya:[],harian:[],pokok:[],pokok_nilai:[]};
 const U={fil:'Semua',v2m:'pro',got:0,db:undefined,admin:false,oleh:'Arif',uid:null,emel:'',rec:false,draf:{},topeng:{}};
 
 /* ---- toast + dialog ---- */
@@ -428,7 +431,7 @@ if(tg!=null){s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(tg).toFixed(1)+'" y2=
 let d='',prev=false;v.forEach((a,i)=>{if(a==null){prev=false;return}d+=(prev?'L':'M')+X(i).toFixed(1)+' '+Y(a).toFixed(1);prev=true});
 s+='<path d="'+d+'" fill="none" style="stroke:'+col+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
 v.forEach((a,i)=>{if(a!=null&&(v[i-1]==null)&&(v[i+1]==null))s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(a).toFixed(1)+'" r="3" style="fill:'+col+'"/>'});
-const lab=o.lab||[];[[0,'start'],[Math.floor((n-1)/2),'middle'],[n-1,'end']].forEach(([i,an])=>{if(n>1||i===0)s+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+an+'">'+esc(lab[i]==null?'':lab[i])+'</text>'});
+const lab=o.lab||[];[[0,'start'],[Math.floor((n-1)/2),'middle'],[n-1,'end']].forEach(([i,an])=>{if(n>1?!(an==='middle'&&n<3):an==='middle')s+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+an+'">'+esc(lab[i]==null?'':lab[i])+'</text>'});
 s+='<g id="hv" style="display:none"><line y1="'+pt+'" y2="'+(H-pb)+'" style="stroke:var(--mut)" stroke-width="1"/><circle r="4" style="fill:'+col+'"/></g></svg><div class="tip" style="display:none"></div>';
 div.innerHTML=s;
 const svg=div.querySelector('svg'),g=svg.querySelector('#hv'),ln=g.querySelector('line'),ci=g.querySelector('circle'),tip=div.querySelector('.tip');
@@ -683,6 +686,37 @@ if(!io)io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.un
 const kecilGambar=f=>new Promise((ok,ng)=>{const u=URL.createObjectURL(f),im=new Image();
 im.onload=()=>{URL.revokeObjectURL(u);const w=Math.min(1280,im.naturalWidth),h=Math.round(im.naturalHeight*w/im.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);c.toBlob(b=>b?ok(b):ng(new Error('Gagal kecilkan gambar')),'image/jpeg',.8)};
 im.onerror=()=>{URL.revokeObjectURL(u);ng(new Error('Gambar tak boleh dibaca'))};im.src=u});
+
+/* ---- pokok hari ke hari (tab Pokok): gambar C120 + kiraan vems_pokok.py, nilai Zaim dari koleksi pokok_nilai ---- */
+let pkKunci='';
+const pkHari=()=>S.pokok.map(x=>({d:pd(x.hari||x.id),x})).filter(y=>y.d).sort((a,b)=>a.d-b.d);
+const pkNilai=()=>S.pokok_nilai.slice().sort((a,b)=>String(a.id).localeCompare(String(b.id))).pop()||null;
+const pkPct=v=>num(v)==null?'–':(num(v)>0?'+':'')+num(v).toFixed(0)+' %';
+const renderPokok=()=>{const el=$('pk-isi');if(!el)return;const L=pkHari(),z=pkNilai();
+R('pk-kad',()=>'<a href="#pokok" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin:0 0 14px;text-decoration:none;color:inherit"><span><b>Pokok hari ke hari</b><br><span class="mut">'+esc(z?z.tajuk:'Gambar dan analisis tumbesaran')+'</span></span><span style="font-weight:700;color:var(--teal)">Buka</span></a>');
+const tr=y=>S.trend.find(t=>(t.hari||t.id)===y)||{};
+const kunci=JSON.stringify([S.pokok,S.pokok_nilai,U.pkH,U.pkT,L.map(y=>{const t=tr(ymd(y.d));return [t.ec_purata,t.ph_purata,t.suhu_max]}),S.pelan]);
+if(kunci===pkKunci&&el.children.length)return;pkKunci=kunci;
+if(!L.length){el.innerHTML=kosong('Belum ada gambar pokok.');return}
+R('pk-isi',()=>{
+let i=L.findIndex(y=>ymd(y.d)===U.pkH);if(i<0)i=L.length-1;const cur=L[i],x=cur.x,hk=hstKod(cur.d),tanda=U.pkT&&x.tanda;
+let h='';
+if(z)h+='<div class="card"><div class="row">'+chip(z.tahap)+'<b>'+esc(z.tajuk)+'</b></div><p style="margin:8px 0">'+esc(z.teks)+'</p>'+((z.tindakan||[]).length?'<ul style="margin:0 0 8px;padding-left:20px">'+z.tindakan.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+'<div class="mut">'+esc(z.oleh||'')+' · '+dm(pd(z.hari||z.id))+'</div></div>';
+h+='<div class="card logc"><div class="row sp" style="flex-wrap:nowrap"><button type="button" data-act="pkhari" data-d="'+(i>0?ymd(L[i-1].d):'')+'" aria-label="Hari sebelum"'+(i>0?'':' disabled')+'>◀</button><div style="text-align:center"><b>'+dm(cur.d)+'</b><div class="mut">Hari '+(hk.hst==null?'–':esc(hk.hst))+' lepas semai'+(x.jam_gambar?' · '+esc(x.jam_gambar):'')+'</div></div><button type="button" data-act="pkhari" data-d="'+(i<L.length-1?ymd(L[i+1].d):'')+'" aria-label="Hari lepas ni"'+(i<L.length-1?'':' disabled')+'>▶</button></div>'+
+'<img data-p="'+esc(tanda?x.tanda:x.gambar)+'" alt="Gambar rack '+dm(cur.d)+(tanda?' dengan daun yang dikira':'')+'" style="margin-left:auto;margin-right:auto">'+
+(x.tanda?'<button type="button" class="mini" data-act="pktanda" aria-pressed="'+!!tanda+'">'+(tanda?'Tengok gambar asal':'Tunjuk daun yang dikira')+'</button>':'')+
+(x.nota?'<p class="mut" style="margin:8px 0 0">'+esc(x.nota)+'</p>':'')+
+((x.ulasan||[]).length?'<h3 style="margin-top:14px">Analisis '+dm(cur.d)+(x.separa?' (setakat ni)':'')+'</h3><ul style="margin:0;padding-left:20px">'+x.ulasan.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+'</div>';
+if(L.filter(y=>num(y.x.jumlah_cm2)!=null).length>1)h+='<div class="card"><h3>Jumlah daun 30 pokok sampel (cm²)</h3><div id="pk-carta" class="chart"></div></div>';
+h+='<h2>Hari ke hari</h2><div class="card scroll"><table><thead><tr><th>Hari</th><th>Umur</th><th>Daun cm²</th><th>Naik sehari</th><th>EC</th><th>pH</th><th>Air max °C</th></tr></thead><tbody>'+L.slice().reverse().map(y=>{const t=tr(ymd(y.d));return '<tr><td>'+dm(y.d)+'</td><td>'+esc(hstKod(y.d).hst==null?'–':hstKod(y.d).hst)+'</td><td>'+fx(y.x.jumlah_cm2,1)+'</td><td>'+pkPct(y.x.tumbuh_pct)+'</td><td>'+fx(t.ec_purata,2)+'</td><td>'+fx(t.ph_purata,2)+'</td><td>'+fx(t.suhu_max,1)+'</td></tr>'}).join('')+'</tbody></table></div>';
+const pk=x.pokok||{},ks=Object.keys(pk);
+if(ks.length){const sel=k=>{const v=num(pk[k]);if(v==null)return '<td>–</td>';const lm=(x.lemah||[]).includes(k);return '<td'+(lm?' style="color:var(--kritikal);font-weight:700"':'')+'>'+v.toFixed(1)+(lm?' ⚠':'')+(num((x.tumbuh_pokok||{})[k])!=null?'<br><span class="mut">'+pkPct(x.tumbuh_pokok[k])+'</span>':'')+'</td>'};
+h+='<h2>Setiap pokok, '+dm(cur.d)+'</h2>'+[['A','Tingkat atas'],['B','Tingkat tengah'],['C','Tingkat bawah']].map(([t,nm])=>{const ada=ks.filter(k=>k[0]===t);if(!ada.length)return '';const nn=[...new Set(ada.map(k=>k.slice(3)))].sort(),pp=['1','2','3','4'].filter(p=>ada.some(k=>k[1]===p));
+return '<div class="card scroll"><h3>'+nm+'</h3><table><thead><tr><th>Cup / paip</th>'+pp.map(p=>'<th>'+p+(p==='1'?' dinding':p==='4'?' luar':'')+'</th>').join('')+'</tr></thead><tbody>'+nn.map(n=>'<tr><td>'+esc(n)+'</td>'+pp.map(p=>sel(t+p+'-'+n)).join('')+'</tr>').join('')+'</tbody></table></div>'}).join('')+
+'<p class="mut">Banding setiap pokok dengan diri dia sendiri ikut hari. Saiz antara tingkat tak boleh banding terus, sebab jarak dan sudut kamera lain. Angka cm² = anggaran, beza bawah 10 % sehari = ralat kamera. ⚠ = hampir takdak daun hijau.</p>'}
+return h});
+lazy(el);const c=$('pk-carta'),A=L.filter(y=>num(y.x.jumlah_cm2)!=null);
+if(c)carta(c,{nama:'Jumlah daun ikut hari',lab:A.map(y=>dm(y.d)),v:A.map(y=>y.x.jumlah_cm2),unit:'cm²',dp:1,warna:'leaf'})};
 
 /* ---- pelan: HST + kod peringkat untuk satu hari ---- */
 const hstKod=d=>{const sm=pd(S.pelan&&S.pelan.semai);let kod=null;pelanBaris().forEach(y=>{if(y.d<=d)kod=y.x.kod});return {hst:sm?dd(sm,d):null,kod}};
@@ -1061,7 +1095,7 @@ if(U.db&&!U.got){b.innerHTML='<div class="bnr ok">Tunggu data sampai…</div>'}
 else if(U.late&&!U.got){b.innerHTML='<div class="bnr">Data belum sampai.</div>'}
 else b.innerHTML='';
 const j=S.meta&&S.meta.dijana;$('sync').textContent='Data sampai '+(j?fm(j):'–')};
-const renderAll=()=>{try{renderBanner()}catch(e){}renderUtama();renderV2();renderProjek();renderHmi();renderAnalisis();try{renderCahaya()}catch(e){}try{renderLog()}catch(e){}try{renderLapHarian()}catch(e){}try{renderV4()}catch(e){}renderLaporan();centre?.refresh()};
+const renderAll=()=>{try{renderBanner()}catch(e){}renderUtama();renderV2();renderProjek();renderHmi();renderAnalisis();try{renderCahaya()}catch(e){}try{renderLog()}catch(e){}try{renderPokok()}catch(e){}try{renderLapHarian()}catch(e){}try{renderV4()}catch(e){}renderLaporan();centre?.refresh()};
 let rt=0;const render=()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(renderAll)};
 
 /* ---- dialog tiket ---- */
@@ -1089,6 +1123,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
 try{
 if(TULIS.includes(a)&&!U.admin){toast('Mod lihat ja');return}
 if(a==='keluar')await sb.auth.signOut();
+else if(a==='pkhari'){if(b.dataset.d){U.pkH=b.dataset.d;renderPokok()}}
+else if(a==='pktanda'){U.pkT=!U.pkT;renderPokok()}
 else if(a==='lupa')tunjukAuth('lupa');
 else if(a==='balik')tunjukAuth('login');
 else if(a==='pasang'){if(bip){const p=bip;bip=null;$('btn-pasang').hidden=true;p.prompt()}}
@@ -1128,7 +1164,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classL
 document.addEventListener('focusout',()=>setTimeout(()=>{if(U.logTunda)renderLog()},300));
 
 /* ---- route ---- */
-const ROUTES=['utama','ai','fail','kebun','v2','projek','hmi','analisis','laporan'];
+const ROUTES=['utama','ai','fail','kebun','pokok','v2','projek','hmi','analisis','laporan'];
 const route=()=>{const r=(location.hash||'#utama').slice(1);const k=ROUTES.includes(r)?r:'utama';
 document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.dataset.tab===k));
 document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.r===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -1194,7 +1230,7 @@ if(error){amsg(rangkai(error)?'Tak dapat sambung. Cuba lagi.':'Tak dapat tukar: 
 U.rec=false;toast('Password dah ditukar');const r=await sb.auth.getSession();if(r.data&&r.data.session)masuk(r.data.session);else tunjukAuth('login')}})});
 
 const reset=()=>{centre?.stop();document.querySelector('.vx-account').open=false;if(U.db){try{U.db.tutup()}catch(e){}}U.db=undefined;U.got=0;U.late=false;U.uid=null;U.admin=false;
-Object.assign(S,{alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],kc:[],cahaya:[],harian:[],sp:null});
+Object.assign(S,{alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],kc:[],cahaya:[],harian:[],sp:null,pokok:[],pokok_nilai:[]});
 U.draf={};U.topeng={};U.tiketLoaded=false;U.lapHari=null;U.cadHari=null;$('usr').textContent='';$('btn-notif').hidden=true;
 clearTimeout(tmKosong);closeDlg()};
 const keluarUi=()=>{reset();tunjukAuth('login')};
@@ -1219,7 +1255,7 @@ const sub=(ref,fn)=>{try{ref.onSnapshot(s=>{try{U.got++;fn(s)}catch(e){}render()
 const kol=(n,k)=>sub(db.collection(n),s=>{if(k==='tiket')U.tiketLoaded=true;S[k]=s.docs.map(d=>Object.assign({id:d.id},JSON.parse(JSON.stringify(d.data()||{}))))});
 const dok=(p,k)=>sub(db.doc(p),s=>{S[k]=s.exists?JSON.parse(JSON.stringify(s.data())):null});
 dok('meta/sync','meta');dok('hmi/snapshot','hmi');dok('hmi/live','live');dok('alarm/terkini','alarm');dok('alarm/sejarah','alsej');dok('perintah/alarm_ack','ack');dok('perintah/setpoint','sp');dok('pelan/semasa','pelan');dok('perjalanan/v1','v1');dok('v2/fasa','v2');
-kol('trend','trend');kol('kamera','kamera');kol('tiket','tiket');kol('milestone','milestone');kol('keputusan','keputusan');kol('aktiviti','aktiviti');kol('release','release');kol('catatan','catatan');kol('cahaya','cahaya');kol('laporan_harian','harian');kol('keputusan_cadangan','kc');
+kol('trend','trend');kol('kamera','kamera');kol('tiket','tiket');kol('milestone','milestone');kol('keputusan','keputusan');kol('aktiviti','aktiviti');kol('release','release');kol('catatan','catatan');kol('cahaya','cahaya');kol('laporan_harian','harian');kol('keputusan_cadangan','kc');kol('pokok','pokok');kol('pokok_nilai','pokok_nilai');
 tmKosong=setTimeout(()=>{if(!U.got){U.late=true;renderBanner()}},10000)};
 
 /* ---- PWA ---- */
