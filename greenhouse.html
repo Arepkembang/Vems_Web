@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms"><head><meta charset="utf-8"><title>Beli dan pasang greenhouse</title>
+<html lang="ms"><head><meta charset="utf-8"><title>Pelan V2</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
@@ -35,8 +35,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 @media(min-width:860px){#p{border:0;border-left:1px solid var(--line)}}
 #list{overflow-y:auto;flex:1;padding-bottom:40px;overscroll-behavior:contain}
 header{padding:14px 16px 10px}
-#mod{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}#mod button{min-height:46px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);font-weight:600;font-size:17px}#mod button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-body[data-mod=beli] .pasang,body[data-mod=pasang] .beli{display:none!important}
+#mod{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;margin-top:12px}#mod button{min-height:46px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);font-weight:600;font-size:17px}#mod button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+body:not([data-mod=beli]) .beli,body:not([data-mod=pasang]) .pasang,body:not([data-mod=pelan]) .pelan{display:none!important}
 h1{font-size:29px;line-height:1.05;margin:0 0 6px;font-weight:700}
 header p{margin:0;color:var(--mute);font-size:15px}
 #bud{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
@@ -67,11 +67,15 @@ h2{font-size:21px;line-height:1.15;margin:0;font-weight:700}
 .l .t{grid-template-columns:44px minmax(0,1fr)}.x ol,.x ul{margin:0 0 10px;padding-left:20px}.x li{margin-bottom:6px}.aw{background:var(--hot);color:var(--bg);padding:9px 12px;border-radius:6px}.l .x{padding-left:16px}
 .x .f{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.x .f input{width:112px;height:44px;font-size:16px;padding:0 10px;border:1px solid var(--mute);border-radius:6px;background:var(--bg)}
 .x a{color:var(--hot);font-weight:600}
+.pd0{margin:0;padding:0 16px 14px;font-size:18px;font-weight:600;border-bottom:1px solid var(--line)}
+.fz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;width:100%;text-align:left;padding:13px 16px;border:0;border-bottom:1px solid var(--line);background:none}.fz b{font-weight:600;font-size:17px}.fz .num{font-size:19px;font-weight:700}.fz small{grid-column:1/3;color:var(--mute);font-size:14px}.fz.done b{color:var(--ok)}
+.tl{grid-column:1/3;position:relative;height:10px;background:var(--line);border-radius:5px;margin:4px 0}.tl i{position:absolute;top:0;bottom:0;background:var(--ink);border-radius:5px}.done .tl i{background:var(--ok)}.tl u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--hot)}
+.pl{list-style:none;margin:0;padding:0 16px}.pl li{display:flex;gap:14px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.pl b{white-space:nowrap;font-weight:600;color:var(--hot)}
 #st{padding:18px 16px;color:var(--mute);font-size:14px;margin:0}
 </style>
-<section id="p"><div id="list"><header><a href="./" style="color:inherit;font-weight:600">Balik ke VEMS</a><h1>Beli dan pasang greenhouse</h1><p><b>Jangan beli lagi</b> selagi ukuran tapak belum sah dan Andy belum semak struktur. Tekan part dalam 3D atau senarai.</p><div id="mod" role="group" aria-label="Pilih paparan"><button id="m-beli">Beli</button><button id="m-pasang">Cara pasang</button></div><div id="bud" class="beli"></div><p id="pj" class="pasang" style="margin-top:12px"></p></header>
+<section id="p"><div id="list"><header><a href="./" style="color:inherit;font-weight:600">Balik ke VEMS</a><h1>V2 belakang rumah</h1><p><b>Greenhouse jangan beli lagi</b> selagi ukuran tapak belum sah dan Andy belum semak struktur. Kemas panel boleh mula sekarang.</p><div id="mod" role="group" aria-label="Pilih paparan"><button id="m-pelan">Pelan</button><button id="m-beli">Beli</button><button id="m-pasang">Cara pasang</button></div><div id="bud"></div><p id="pj" class="pasang" style="margin-top:12px"></p></header>
 <div id="ctl" class="beli"><div id="chips" role="group" aria-label="Pilih bahagian"></div><div id="sus"><span>Susun ikut</span><button id="s-kedai" aria-pressed="true">Kedai</button><button id="s-kerja" aria-pressed="false">Kerja</button><button id="s-kosong" aria-pressed="false">Belum ada supplier</button></div></div>
-<div id="rows" class="beli"></div><div id="langkah" class="pasang"></div><p id="st"></p></div></section></div>
+<div id="pelan" class="pelan"></div><div id="rows" class="beli"></div><div id="langkah" class="pasang"></div><p id="st"></p></div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -79,19 +83,19 @@ h2{font-size:21px;line-height:1.15;margin:0;font-weight:700}
 <script>
 // app greenhouse: PAKEJ = data, STORE = simpanan (Supabase dalam VEMS, db dalam artifact)
 function mula(PAKEJ,STORE){
-const {bom:BOM,cut:CUT,batang:BATANG,langkah:LANGKAH}=PAKEJ;
+const {bom:BOM,cut:CUT,batang:BATANG,langkah:LANGKAH,fasa:FASA,perlu:PERLU}=PAKEJ;
 // ---------- senarai beli ----------
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rm=n=>'RM'+(Math.round(n*100)/100).toLocaleString('en-MY',{maximumFractionDigits:2});
-const KERJA={G:['Greenhouse','Beli dulu, 2 hingga 8 Jan'],H:['Pindah hydro','Sebelum 16 Jan'],F:['Siram 8 pokok','Lepas isu RCCB trip settle'],E:['Elektrik','Lepas isu RCCB trip settle'],L:['Grow light','Tunggu data cahaya 7 hari dulu'],V:['Kipas','Beli kalau dalam lebih 5 °C panas dari luar']};
+const KERJA={P:['Kemas panel','Boleh beli sekarang'],G:['Greenhouse','2 hingga 8 Jan, lepas Andy OK struktur'],H:['Pindah hydro','Sebelum 16 Jan'],F:['Siram 8 pokok','Lepas 31 Jan, kalau cahaya cukup untuk melon'],E:['Elektrik siram','Lepas 31 Jan, sekali dengan siram'],L:['Grow light','Lepas 31 Jan, ikut data cahaya'],T:['Tanam','Pakchoy Januari. Melon, baja dan pen EC hujung Februari'],V:['Kipas','Beli kalau dalam lebih 5 °C panas dari luar']};
 const KEDAI={besi:['Kedai besi','Batang 6 m. Minta potong ikut lori kalau tak muat'],online:['Shopee / online','Harga anggaran, pos belum masuk'],hardware:['Kedai hardware','Harga anggaran'],elektrik:['Kedai elektrik','Harga anggaran'],ada:['Cari yang percuma','Pallet terpakai dan blok kat rumah']};
 // part kecik yang duduk sekali dengan part lain dalam 3D
-const IKUT={G07:['G01','G02','G03'],H05:['H01'],F05:['F04'],E01:['E06'],E02:['E06'],E03:['E06'],L03:['L02'],L01:['L04'],F08:['F08','F07']};
-const DALAM={G07:'Cat semua rangka yang bertanda.',E01:'Duduk dalam kotak ni.',E02:'Duduk dalam kotak ni.',E03:'Duduk dalam kotak ni.',L03:'Belakang strip LED.',L01:'Sebelah timer.',H05:'Kat hujung dan sepanjang paip ni.',F05:'Kat hujung dan sambungan paip ni.'};
-const by=Object.fromEntries(BOM.map(b=>[b.pn,b])), S={}; let grp='', sus='kedai', sel='', mod='beli', lk=0, kosongJa=false; const SUP={}, PS={};
+const IKUT={P03:['Panel PLC'],T01:['T02'],T04:['T02'],T05:['F10'],T06:['T02'],G07:['G01','G02','G03'],H05:['H01'],F05:['F04'],E01:['E06'],E02:['E06'],E03:['E06'],L03:['L02'],L01:['L04'],F08:['F08','F07']};
+const DALAM={P03:'Dalam panel ni.',T01:'Semai dalam tray ni.',T06:'Semai dalam tray ni.',T04:'Alat pegang, tak dipasang.',T05:'Gantung dekat pokok.',G07:'Cat semua rangka yang bertanda.',E01:'Duduk dalam kotak ni.',E02:'Duduk dalam kotak ni.',E03:'Duduk dalam kotak ni.',L03:'Belakang strip LED.',L01:'Sebelah timer.',H05:'Kat hujung dan sepanjang paip ni.',F05:'Kat hujung dan sambungan paip ni.'};
+const by=Object.fromEntries(BOM.map(b=>[b.pn,b])), S={}; let grp='', sus='kedai', sel='', mod='pelan', lk=0, kosongJa=false; const SUP={}, PS={};
 const jum=b=>b.q*b.h, st=pn=>S[pn]||{}, kos=b=>st(b.pn).beli&&st(b.pn).harga!=null?st(b.pn).harga:jum(b);
 function bajet(){
-  $('bud').innerHTML=[['Greenhouse',BOM.filter(b=>b.pn[0]=='G'),500],['Semua V2',BOM,1500]].map(([n,L,cap])=>{const j=L.reduce((a,b)=>a+kos(b),0),d=L.filter(b=>st(b.pn).beli).length;
+  $('bud').innerHTML=[['Greenhouse',BOM.filter(b=>b.pn[0]=='G'),500],['V2 penuh',BOM,1500]].map(([n,L,cap])=>{const j=L.reduce((a,b)=>a+kos(b),0),d=L.filter(b=>st(b.pn).beli).length;
     return `<div class="${j>cap+.005?'over':''}"><small>${n}, bajet ${rm(cap)}</small><span class="num">${rm(Math.round(j))}</span><div class="m"><i style="width:${Math.min(100,j/cap*100)}%"></i></div><small>${j>cap+.005?'Lebih '+rm(Math.round(j-cap)):'Baki '+rm(Math.round(cap-j))}, ${d}/${L.length} dah beli</small></div>`}).join('');
 }
 const shp=q=>'https://shopee.com.my/search?keyword='+encodeURIComponent(q);
@@ -115,7 +119,7 @@ function isi(b){const r=$('r-'+b.pn); if(!r) return; const s=st(b.pn), h=$('h-'+
 function buka(pn,skrol=true){document.querySelectorAll('.r.sel').forEach(e=>{e.classList.remove('sel');e.querySelector('.o').setAttribute('aria-expanded','false')}); const r=$('r-'+pn); if(!r) return; r.classList.add('sel'); r.querySelector('.o').setAttribute('aria-expanded','true');
   if(skrol){const l=$('list'); l.scrollTo({top:r.offsetTop-l.offsetTop-$('ctl').offsetHeight-6,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
 function pilih(pn,cut,dari3d){
-  if(mod=='pasang'){if(!pn) return langkah(lk); tukarMod('beli')}
+  if(mod=='pasang'&&!pn) return langkah(lk); if(mod!='beli'){if(!pn) return; tukarMod('beli')}
   if(pn&&by[pn]&&grp&&pn[0]!=grp){grp='';chips();senarai()}
   sel=by[pn]?pn:''; if(sel) buka(pn); else buka('');
   const b=by[pn]; $('tag').innerHTML=b?`<div><b>${esc(b.n)}</b><br>Beli ${b.q} ${esc(b.u)}, ${jum(b)?'had '+rm(jum(b)):'percuma'}.${cut?' Potongan ni: '+esc(cut)+'.':''}${DALAM[pn]?' '+DALAM[pn]:''}</div>`:pn?`<div><b>${esc(pn)}</b><br>Dah ada, tak payah beli.</div>`:'';
@@ -136,20 +140,29 @@ $('rows').onchange=e=>{const pn=e.target.id.slice(2), b=by[pn]; if(!b||!/^[ch]-/
   isi(b); bajet(); simpan(pn)};
 $('rows').onsubmit=async e=>{const f=e.target; if(!f.dataset.sup) return; e.preventDefault(); const pn=f.dataset.sup, v=k=>$(k+'-'+pn).value.trim(), h=parseFloat(v('sh').replace(/[^\d.]/g,'')), B=f.querySelector('button'); if(!v('sk')||isNaN(h)) return; B.disabled=true;
   try{await STORE.tulis('supplier',pn+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{pn,kedai:v('sk'),harga:h,link:v('sl'),oleh:STORE.oleh,uid:STORE.uid,masa:new Date().toISOString()}); f.reset(); B.textContent='Dah simpan'; setTimeout(()=>B.textContent='Simpan supplier',1800)}catch(x){B.textContent='Tak dapat simpan, cuba lagi'} B.disabled=false};
+// ---------- pelan ----------
+const BL=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'], tar=x=>{const [y,m,d]=x.split('-'); return new Date(+y,+m-1,+d)}, tkh=x=>tar(x).getDate()+' '+BL[tar(x).getMonth()], fs=k=>FASA.find(f=>f.id==k);
+function papPelan(){const A=tar(FASA[0].a),Z=tar(FASA[FASA.length-1].b),pc=x=>Math.max(0,Math.min(100,(x-A)/(Z-A)*100)), kini=new Date(); let kum=0;
+  const nx=LANGKAH.findIndex(l=>!PS[l.id]?.siap);
+  $('pelan').innerHTML=(nx<0?'':`<div class="g"><h2>Sekarang</h2><p>${esc(LANGKAH[nx].bila)} · ${esc(LANGKAH[nx].siapa)}</p><button data-ke="${nx}">Buka</button></div><p class="pd0">${esc(LANGKAH[nx].t)}</p>`)
+  +`<div class="g"><h2>Tujuh fasa, 23 Dis hingga Jun</h2></div>`+FASA.map(f=>{const L=LANGKAH.filter(l=>l.f==f.id),n=L.filter(l=>PS[l.id]?.siap).length,d=BOM.filter(b=>f.g.includes(b.pn[0])).reduce((a,b)=>a+jum(b),0); kum+=d; const a=pc(tar(f.a)),w=Math.max(2,pc(tar(f.b))-a);
+   return `<button class="fz${n==L.length?' done':''}" data-ke="${LANGKAH.indexOf(L[0])}"><b>${esc(f.n)}</b><span class="num">${d?rm(Math.round(d)):'RM0'}</span><span class="tl"><i style="left:${a}%;width:${w}%"></i><u style="left:${pc(kini)}%"></u></span><small>${tkh(f.a)} hingga ${tkh(f.b)} · ${n}/${L.length} langkah · kumpul ${rm(Math.round(kum))}</small><small class="pt">Lepas bila: ${esc(f.pintu)}</small></button>`}).join('')
+  +`<div class="g"><h2>Perlu dari Arif</h2></div><ul class="pl">${PERLU.map(x=>`<li><span>${esc(x[0])}</span><b>${esc(x[1])}</b></li>`).join('')}</ul>`}
+$('pelan').onclick=e=>{const b=e.target.closest('[data-ke]'); if(b){lk=+b.dataset.ke; tukarMod('pasang'); langkah(lk)}};
 // ---------- cara pasang ----------
-function papPasang(){const n=LANGKAH.filter((_,i)=>PS['l'+i]?.siap).length; $('pj').textContent=`${n}/${LANGKAH.length} langkah siap`;
-  $('langkah').innerHTML=LANGKAH.map((l,i)=>`<div class="r l${i==lk?' sel':''}${PS['l'+i]?.siap?' done':''}" id="l-${i}"><div class="t"><label><input type="checkbox" data-l="${i}" ${PS['l'+i]?.siap?'checked':''} ${STORE.boleh?'':'disabled'} aria-label="Siap: ${esc(l.t)}"></label><button class="o" data-i="${i}" aria-expanded="${i==lk}">${i+1}. ${esc(l.t)}<small>${esc(l.bila)} · ${esc(l.siapa)}</small></button></div>
-  <div class="x">${l.awas?`<p class="aw"><b>Awas.</b> ${esc(l.awas)}</p>`:''}<p><b>Alat:</b> ${esc(l.alat)}</p><ol>${l.buat.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p><b>Siap bila:</b></p><ul>${l.cek.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${l.part.filter(p=>by[p]).length?`<p class="ln">${l.part.filter(p=>by[p]).map(p=>`<button data-part="${p}">${p} ${esc(by[p].n.split('(')[0].split(',')[0].slice(0,30).trim())}</button>`).join('')}</p>`:''}<p class="ln nv"><button data-i="${i-1}" ${i?'':'disabled'}>Sebelum</button><button data-i="${i+1}" ${i<LANGKAH.length-1?'':'disabled'}>Seterusnya</button></p></div></div>`).join('')}
+function papPasang(){const n=LANGKAH.filter(l=>PS[l.id]?.siap).length; $('pj').textContent=`${n}/${LANGKAH.length} langkah siap`;
+  $('langkah').innerHTML=LANGKAH.map((l,i)=>`${!i||LANGKAH[i-1].f!=l.f?`<div class="g"><h2>${esc(fs(l.f).n)}</h2><p>${tkh(fs(l.f).a)} hingga ${tkh(fs(l.f).b)}</p></div>`:''}<div class="r l${i==lk?' sel':''}${PS[LANGKAH[i].id]?.siap?' done':''}" id="l-${i}"><div class="t"><label><input type="checkbox" data-l="${i}" ${PS[LANGKAH[i].id]?.siap?'checked':''} ${STORE.boleh?'':'disabled'} aria-label="Siap: ${esc(l.t)}"></label><button class="o" data-i="${i}" aria-expanded="${i==lk}">${i+1}. ${esc(l.t)}<small>${esc(l.bila)} · ${esc(l.siapa)}</small></button></div>
+  <div class="x">${l.awas?`<p class="aw"><b>Awas.</b> ${esc(l.awas)}</p>`:''}${l.alat?`<p><b>Alat:</b> ${esc(l.alat)}</p>`:''}<ol>${l.buat.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p><b>Siap bila:</b></p><ul>${l.cek.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${l.part.filter(p=>by[p]).length?`<p class="ln">${l.part.filter(p=>by[p]).map(p=>`<button data-part="${p}">${p} ${esc(by[p].n.split('(')[0].split(',')[0].slice(0,30).trim())}</button>`).join('')}</p>`:''}<p class="ln nv"><button data-i="${i-1}" ${i?'':'disabled'}>Sebelum</button><button data-i="${i+1}" ${i<LANGKAH.length-1?'':'disabled'}>Seterusnya</button></p></div></div>`).join('')}
 function langkah(i,skrol=true){lk=Math.max(0,Math.min(LANGKAH.length-1,i)); papPasang(); const l=LANGKAH[lk]; $('tag').innerHTML=`<div><b>Langkah ${lk+1}: ${esc(l.t)}</b><br>${esc(l.bila)}</div>`; window.tandaLangkah?.(lk); if(skrol){const L=$('list'),r=$('l-'+lk); L.scrollTop=r.offsetTop-L.offsetTop-$('ctl').offsetHeight-6}}
-function tukarMod(m){mod=m; document.body.dataset.mod=m; for(const k of ['beli','pasang']) $('m-'+k).setAttribute('aria-pressed',k==m); if(m=='pasang') langkah(lk,false); else{$('tag').innerHTML=''; window.tandaLangkah?.(null); window.tanda?.(null)} $('list').scrollTop=0}
+function tukarMod(m){mod=m; document.body.dataset.mod=m; for(const k of ['pelan','beli','pasang']) $('m-'+k).setAttribute('aria-pressed',k==m); if(m=='pasang') langkah(lk,false); else{$('tag').innerHTML=''; window.tandaLangkah?.(null); window.tanda?.(null)} $('list').scrollTop=0}
 $('mod').onclick=e=>{const b=e.target.closest('button'); if(b) tukarMod(b.id.slice(2))};
 $('langkah').onclick=e=>{const p=e.target.closest('[data-part]'), b=e.target.closest('[data-i]'); if(p){tukarMod('beli'); return pilih(p.dataset.part)} if(b) langkah(+b.dataset.i)};
-$('langkah').onchange=async e=>{const i=e.target.dataset.l; if(i==null) return; const o={siap:e.target.checked,oleh:STORE.oleh,masa:new Date().toISOString()}; PS['l'+i]=o; papPasang(); try{await STORE.tulis('pasang','l'+i,o)}catch(x){$('st').textContent='Tak dapat simpan langkah. Cuba lagi.'}};
-chips(); senarai(); bajet(); papPasang(); tukarMod('beli'); $('st').textContent=STORE.nota;
+$('langkah').onchange=async e=>{const i=e.target.dataset.l; if(i==null) return; const o={siap:e.target.checked,oleh:STORE.oleh,masa:new Date().toISOString()}; PS[LANGKAH[i].id]=o; papPasang(); papPelan(); try{await STORE.tulis('pasang',LANGKAH[i].id,o)}catch(x){$('st').textContent='Tak dapat simpan langkah. Cuba lagi.'}};
+chips(); senarai(); bajet(); papPasang(); papPelan(); tukarMod('pelan'); $('st').textContent=STORE.nota;
 const sedangTaip=()=>{const a=document.activeElement; return a&&a.closest?.('#rows form')&&[...a.closest('form').querySelectorAll('input')].some(x=>x.value)};
 STORE.pantau('beli',D=>{for(const k in S) delete S[k]; for(const [k,v] of D) if(by[k]) S[k]={beli:v.beli===true,harga:typeof v.harga=='number'?v.harga:null}; BOM.forEach(isi); bajet()});
 STORE.pantau('supplier',D=>{for(const k in SUP) delete SUP[k]; for(const [k,v] of D) if(by[v.pn]) SUP[k]={id:k,pn:v.pn,kedai:String(v.kedai||''),harga:typeof v.harga=='number'?v.harga:null,link:String(v.link||''),oleh:String(v.oleh||''),uid:v.uid}; if(kosongJa&&!sedangTaip()) senarai(); else{BOM.forEach(papSup); $('s-kosong').textContent='Belum ada supplier ('+BOM.filter(b=>!sup(b.pn).length&&!st(b.pn).beli).length+')'}});
-STORE.pantau('pasang',D=>{for(const k in PS) delete PS[k]; for(const [k,v] of D) PS[k]={siap:v.siap===true}; papPasang()});
+STORE.pantau('pasang',D=>{for(const k in PS) delete PS[k]; for(const [k,v] of D) PS[k]={siap:v.siap===true}; papPasang(); papPelan()});
 
 // ---------- 3D, ukuran dalam mm, sama nombor dengan rev D2 ----------
 if(!window.THREE||!THREE.OrbitControls) $('msg').textContent='3D tak dapat dibuka. Senarai kat bawah masih boleh pakai.';
@@ -161,7 +174,7 @@ const R=new T3.WebGLRenderer({antialias:true,alpha:true}); R.setPixelRatio(Math.
 const sc=new T3.Scene(), cam=new T3.PerspectiveCamera(38,1,.05,60), ct=new T3.OrbitControls(cam,R.domElement); ct.maxPolarAngle=Math.PI*.52; ct.minDistance=.6; ct.maxDistance=16;
 sc.add(new T3.HemisphereLight(0xffffff,0x8a857c,.9)); const sun=new T3.DirectionalLight(0xfff4e2,.95); sun.position.set(-4,7,6); sc.add(sun);
 const lin=c=>new T3.Color(c).convertSRGBToLinear(), M=(c,o={})=>new T3.MeshStandardMaterial({roughness:.65,...o,color:lin(c),emissive:lin(o.emissive||0)}), lut=(c,o)=>M(c,{transparent:true,opacity:o,side:T3.DoubleSide,depthWrite:false,roughness:.15});
-const m={blk:M(0x1d2022,{roughness:.45}),pvc:M(0xeef0ee),wall:M(0xe4e1da,{roughness:.95}),floor:M(0xb9b5ad,{roughness:.95}),film:lut(0xdff3ff,.24),net:lut(0x0c0f10,.42),slat:M(0x25292b),wood:M(0x9b5a30),bin:M(0xdfe0da),grey:M(0x8d9496),blok:M(0xa3a098),leaf:M(0x4f9a33,{side:T3.DoubleSide}),bag:M(0xf4f4ef),coco:M(0x5a3820),wire:M(0x9aa2a4,{metalness:.4}),bulb:M(0xffd58a,{emissive:0xffb84a,emissiveIntensity:.8}),glow:M(0xffffff,{emissive:0xffffff,emissiveIntensity:.7}),pipe:M(0x25292b),blue:M(0x2b6fc4),box:M(0xd4d7d6),skru:M(0xb9c0c2,{metalness:.5}),fan:M(0x3a3f41)};
+const m={blk:M(0x1d2022,{roughness:.45}),pvc:M(0xeef0ee),wall:M(0xe4e1da,{roughness:.95}),floor:M(0xb9b5ad,{roughness:.95}),film:lut(0xdff3ff,.24),net:lut(0x0c0f10,.42),slat:M(0x25292b),wood:M(0x9b5a30),bin:M(0xdfe0da),grey:M(0x8d9496),blok:M(0xa3a098),leaf:M(0x4f9a33,{side:T3.DoubleSide}),bag:M(0xf4f4ef),coco:M(0x5a3820),wire:M(0x9aa2a4,{metalness:.4}),bulb:M(0xffd58a,{emissive:0xffb84a,emissiveIntensity:.8}),glow:M(0xffffff,{emissive:0xffffff,emissiveIntensity:.7}),pipe:M(0x25292b),blue:M(0x2b6fc4),box:M(0xd4d7d6),skru:M(0xb9c0c2,{metalness:.5}),fan:M(0x3a3f41),merah:M(0xd0201a),kuning:M(0xf2c21a),foil:lut(0xc9d2d6,.55)};
 const hot=M(0xf04a0a,{emissive:0x7a1f00,emissiveIntensity:.55}), hotL=M(0xf04a0a,{transparent:true,opacity:.6,side:T3.DoubleSide,depthWrite:false,emissive:0x7a1f00}), ghost=M(0x5d676b,{transparent:true,opacity:.10,depthWrite:false,side:T3.DoubleSide});
 const P=[]; let id='',cut='';
 const add=(g,mt)=>{const o=new T3.Mesh(g,mt); o.userData={id,cut,mt}; if(id) P.push(o); sc.add(o); return o};
@@ -217,6 +230,8 @@ id='H06'; for(const x of [-960,0]) for(const y of [-320,-760]) box(x-95,y-95,0,x
 id='Rack hidroponik'; for(const x of [-960,0]) for(const y of [-268,-740]) rod([x,y,150],[x,y,1400],34,m.pvc); for(const z of [600,1010,1420]) for(let k=0;k<4;k++) rod([-1055,-290-135*k,z],[95,-290-135*k,z],76,m.pvc,18);
 id='Tangki 20 L + mini cell'; rod([XT,-420,0],[XT,-420,300],300,m.bin,32); id='Panel PLC'; box(XT-880,-1100,650,XT-690,-700,1150,m.grey); 
 // siram
+id='P01'; line([[XT-690,-1050,700],[XT-640,-1050,700],[XT-640,-640,700],[XT-90,-640,700],[XT-90,-560,430]],14,m.pipe); box(XT-130,-590,350,XT-50,-520,430,m.slat); id='P02'; rod([XT-690,-880,1000],[XT-650,-880,1000],60,m.merah,20); box(XT-692,-930,950,XT-680,-830,1050,m.kuning);
+id='P04'; {const o=rod([XT,-420,5],[XT,-420,290],322,m.foil,32); o.renderOrder=3} id='T02'; box(-2350,-900,0,-1950,-650,60,m.slat); box(-2340,-890,60,-1960,-660,75,m.coco); id='T03'; for(const [y,c] of [[-560,m.blue],[-690,m.wood]]) rod([XT-560,y,0],[XT-560,y,260],150,c,20);
 id='E06'; box(XT-880,-1630,330,XT-690,-1210,630,m.box); id='F01'; box(XT-660,-1500,350,XT-560,-1300,450,m.slat); rod([XT-610,-1300,400],[XT-610,-1200,400],60,m.grey);
 id='F02'; rod([XT-610,-1120,330],[XT-610,-1120,460],80,m.blue); id='F12'; rod([XT-620,-960,470],[XT-600,-960,470],80,m.bag,20); id='F03'; box(XT-635,-820,375,XT-585,-770,425,m.wood);
 id='F04'; line([[XT-610,-1200,400],[XT-610,-125,400],[XT-610,-125,260],[1190,-125,260],[1190,-260,260],[1190,-260,470],[1190,-1930,470],[-860,-1930,470]],18,m.pipe); line([[XT-600,-155,300],[1230,-155,300],[1230,-290,300],[1230,-290,520],[1230,-1860,520]],18,m.pipe);
@@ -233,16 +248,19 @@ id='V01'; {const k=rod([h-30,YC,2210],[h-10,YC,2210],300,m.fan,28); k.userData.s
  let s=7; const rnd=()=>(s=(s*16807)%2147483647)/2147483647, Q=[]; const o=new T3.Object3D();
  const d=(x,y,z,r,n)=>{for(let k=0;k<n;k++){o.position.copy(V(x,y,z)); o.rotation.set(0,k*2.4+rnd()*.5,0); const q=r*(.7+.4*rnd())/1000; o.scale.set(q,q,q); o.updateMatrix(); Q.push(o.matrix.clone())}};
  for(const z of [600,1010,1420]) for(let k=0;k<4;k++) for(let i=0;i<9;i++) d(-968+122*i,-290-135*k,z+34,88,7); for(const [x,y] of pos) for(let k=0;k<11;k++) d(x,y,520+k*128,165,2);
- const I=new T3.InstancedMesh(g,m.leaf,Q.length); Q.forEach((a,i)=>I.setMatrixAt(i,a)); I.userData={id:'Pokok',mt:m.leaf,pokok:1}; P.push(I); sc.add(I)}
+ const nH=3*4*9*7; for(const [nm,q] of [['Pokok pakchoy',Q.slice(0,nH)],['Pokok melon',Q.slice(nH)]]){const I=new T3.InstancedMesh(g,m.leaf,q.length); q.forEach((a,i)=>I.setMatrixAt(i,a)); I.userData={id:nm,mt:m.leaf,pokok:1}; P.push(I); sc.add(I)}}
 
 // ---------- kawalan ----------
 let mark=null, show={pokok:true,kulit:true,ukur:false}, dims=[], perlu=true; const lukis=()=>{perlu=true};
 const kulit=new Set(['G05','G06']);
-const LG=u=>{const i=u.id,c=u.cut||''; if(i=='G02') return /pinggang laman/.test(c)?2:/Tie|Pengikat/.test(c)?3:/Bubung|Rafter|Klip/.test(c)?6:/Pintu/.test(c)?10:5; if(i=='G03') return /hujung kanan|tepi pintu/.test(c)?5:2; if(i=='G05') return /Bumbung/.test(c)?7:10; if(i=='G06') return /Dinding/.test(c)?2:10; return {G01:2,G04:2,G08:4,G09:5,G10:10,G11:7,G12:10,G13:11,F11:11,'Rack hidroponik':9,Pokok:99,'Tangki 20 L + mini cell':-1,'Panel PLC':-1}[i]??(i[0]=='H'?8:i[0]=='F'||i[0]=='E'?13:14)};
-let step=null; window.tandaLangkah=i=>{step=i; mark=null; cat(); btn(); if(i!=null){const P1=P.filter(o=>o.userData.lg===i); if(i==1) pandang('Depan'); else if(P1.length&&(i<8||i==10)) pandang(i==5||i==10?'Kiri':'Depan'); else if(P1.length) ke(new Set(P1.map(o=>o.userData.id))); else pandang('Depan')}};
-function cat(){if(step!=null){for(const o of P){const u=o.userData; u.lg??=LG(u); const n=u.lg===step||(step==1&&/^G0[123]$/.test(u.id)); o.visible=n||(u.pokok?step>=12:u.lg<=step); o.material=n?(u.mt.transparent?hotL:hot):u.mt} return lukis()}
+const ORD=Object.fromEntries(LANGKAH.map((l,i)=>[l.id,i]));
+const LG=u=>{const i=u.id,c=u.cut||'',o=k=>ORD[k]; if(i=='G02') return o(/pinggang laman/.test(c)?'dinding':/Tie|Pengikat/.test(c)?'tegak':/Bubung|Rafter|Klip/.test(c)?'kuda':/^Pintu/.test(c)?'tingkap':'hujung'); if(i=='G03') return o(/hujung kanan|tepi pintu/.test(c)?'hujung':'dinding'); if(i=='G05') return o(/Bumbung/.test(c)?'bumbung':'tingkap'); if(i=='G06') return o(/Dinding/.test(c)?'dinding':'tingkap');
+ const k={G01:'dinding',G04:'dinding',G08:'anchor',G09:'hujung',G10:'tingkap',G11:'bumbung',G12:'tingkap',G13:'lampu',F11:'lampu','Rack hidroponik':'rack','Pokok pakchoy':'rack','Pokok melon':'tukar',P01:'rccb',P02:'estop',P04:'teduh',T02:'semai2',T03:'tukar'}[i]; if(k) return o(k); if(i[0]=='H') return o('paip'); if(i=='Tangki 20 L + mini cell'||i=='Panel PLC') return -1; return o(i[0]=='F'||i[0]=='E'?'siram':'growlight')};
+let step=null; window.tandaLangkah=i=>{step=i; mark=null; cat(); btn(); if(i==null) return; const k=LANGKAH[i].id, ids=new Set(P.filter(o=>o.userData.lg===i&&!o.userData.pokok).map(o=>o.userData.id));
+ const p={potong:'Depan',dinding:'Depan',tegak:'Depan',anchor:'Depan',hujung:'Kiri',kuda:'Depan',bumbung:'Depan',tingkap:'Kiri',lampu:'Depan',ujiair:'Depan',v291:'Tangki',v292:'Tangki',uji72:'Semua',siram:'Semua',growlight:'Semua',tukar:'Depan'}[k]; if(p) pandang(p); else if(ids.size) ke(ids); else pandang('Depan')};
+function cat(){if(step!=null){for(const o of P){const u=o.userData; u.lg??=LG(u); const k=LANGKAH[step].id, n=!u.pokok&&(u.lg===step||(k=='potong'&&/^G0[123]$/.test(u.id))); o.visible=n||(u.id=='Pokok pakchoy'?u.lg<=step&&step<ORD.v292||k=='hydro3'||k=='semaimelon':u.lg<=step); o.material=n?(u.mt.transparent?hotL:hot):u.mt} return lukis()}
  for(const o of P){const u=o.userData,k=mark&&mark.has(u.id); o.material=!mark?u.mt:k?(u.mt.transparent?hotL:hot):ghost; o.visible=(k||((!u.pokok||show.pokok)&&(!kulit.has(u.id)||show.kulit)))&&(!u.sorok||!!k)} lukis()}
-const PAN={Kiri:[[-4700,-4700,2300],[-250,-1150,1050]],Depan:[[-3300,-6600,1900],[-250,-1150,1080]],Kanan:[[5300,-4600,2300],[0,-1100,1050]],Dalam:[[-250,-1500,1550],[-100,-300,1050]],Atas:[[-1500,-3300,8800],[-1500,-1150,0]],Tangki:[[XT+2300,-3500,1900],[XT-200,-650,480]]};
+const PAN={Semua:[[-4600,-11800,3900],[-2200,-1000,800]],Kiri:[[-4700,-4700,2300],[-250,-1150,1050]],Depan:[[-3300,-6600,1900],[-250,-1150,1080]],Kanan:[[5300,-4600,2300],[0,-1100,1050]],Dalam:[[-250,-1500,1550],[-100,-300,1050]],Atas:[[-1500,-3300,8800],[-1500,-1150,0]],Tangki:[[XT+2300,-3500,1900],[XT-200,-650,480]]};
 let gerak=null; const senyap=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function pergi(p,q){const f={p:cam.position.clone(),q:ct.target.clone(),a:p,b:q,t:performance.now()}; if(senyap){cam.position.copy(p);ct.target.copy(q);ct.update();return lukis()} gerak=f; lukis()}
 const lebar=()=>Math.max(1,1.18/cam.aspect);
