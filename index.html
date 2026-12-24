@@ -185,7 +185,7 @@ main{order:2;width:100%}
 .sk .tk2{fill:var(--bg);stroke:var(--teal);stroke-width:3}.sk .air{fill:var(--teal);opacity:.3}
 .sk .kb2{fill:var(--card);stroke:var(--line);stroke-width:1}
 .sk .tn{font-weight:700;fill:var(--leaf)}
-.sk.tak{opacity:.55;filter:grayscale(1)}
+.sk.tak,.lapuk{opacity:.55;filter:grayscale(1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="vems.css">
@@ -362,7 +362,7 @@ const julat=(ds)=>{/* ds = array Date menaik -> "14–15 Dis" */const out=[];let
 
 /* ---- penemuan ---- */
 const penemuan=()=>{
-const out=[],T=today(),h=S.hmi,P=pelanNow(),tp=penuh(),tpd=tp.filter(adaData);
+const out=[],T=today(),hn=hmiNow(),h=hn.masa?hn.d:null,P=pelanNow(),tp=penuh(),tpd=tp.filter(adaData);
 const add=(tahap,tajuk,butiran,bukti)=>out.push({tahap,tajuk,butiran,bukti:bukti||''});
 const tryF=f=>{try{f()}catch(e){}};
 tryF(()=>{/* 1 sasaran PLC vs pelan */
@@ -370,7 +370,7 @@ if(!h||!P.cur)return;const b=P.cur.x;
 if(num(b.ec)==null){add('info','Pelan hari ni guna air paip','Baris '+esc0(b.kod)+' takde sasaran EC. Tiada banding dengan PLC.','pelan '+esc0(b.kod));return}
 const se=num(h.sasaran_ec),sp=num(h.sasaran_ph);
 if((se!=null&&Math.abs(se-num(b.ec))>0.05)||(sp!=null&&num(b.ph)!=null&&Math.abs(sp-num(b.ph))>0.1))
-add(h.mode==='AUTO'?'amaran':'info',h.mode==='AUTO'?'Sasaran PLC tak sama pelan Zaim':'Belum AUTO: jadual tarikh belum diset','PLC EC '+fx(se,2)+' / pH '+fx(sp,1)+', pelan hari ni ('+esc0(b.kod)+', baris PLC '+esc0(b.baris_plc==null?'?':b.baris_plc)+') EC '+fx(b.ec,2)+' / pH '+fx(b.ph,1)+(h.mode==='AUTO'?'. Semak Jadual tarikh D3028.':'. Set Jadual tarikh D3028 masa start AUTO (tarikh pelan boleh geser).'),'hmi/snapshot + pelan/semasa')});
+add(h.mode==='AUTO'?'amaran':'info',h.mode==='AUTO'?'Sasaran PLC tak sama pelan Zaim':'Belum AUTO: jadual tarikh belum diset','PLC EC '+fx(se,2)+' / pH '+fx(sp,1)+', pelan hari ni ('+esc0(b.kod)+', baris PLC '+esc0(b.baris_plc==null?'?':b.baris_plc)+') EC '+fx(b.ec,2)+' / pH '+fx(b.ph,1)+(h.mode==='AUTO'?'. Semak Jadual tarikh D3028.':'. Set Jadual tarikh D3028 masa start AUTO (tarikh pelan boleh geser).'),'bacaan HMI + pelan/semasa')});
 tryF(()=>{/* 2 luar band */
 const l=tpd[tpd.length-1];if(!l)return;const t=l.t,mp=t.mod_pct||{};const au=num(mp.AUTO)||0,ma=num(mp.MANUAL)||0;
 if(au>=50&&num(t.ph_band_pct)!=null&&num(t.ph_band_pct)<80)add('serius','pH luar band masa AUTO','pH dalam band cuma '+fx(t.ph_band_pct,0)+' % masa (AUTO '+fx(au,0)+' %). Semak dos pH dan sensor.','trend '+(t.hari||t.id));
@@ -396,7 +396,7 @@ const s=slope(l4.map(x=>num(x.t.ec_purata)));
 if(s>0.05)add('info','EC naik (air sejat?)','Cerun EC '+s.toFixed(3)+' mS/hari dalam 4 hari tanpa dos A/B.','trend 4 hari');
 else if(s<-0.05)add('info','EC turun (pokok ambik nutrien)','Cerun EC '+s.toFixed(3)+' mS/hari dalam 4 hari tanpa dos A/B.','trend 4 hari')});
 tryF(()=>{/* 8 pam */
-if(!h||!h.output||!P.cur)return;if(h.output.y6===false){const k=parseInt(String(P.cur.x.kod||'').replace(/\D/g,''),10);if(k>2)add('serius','Pam sirkulasi OFF','Pam sirkulasi OFF sedang pelan dah lepas P2 (sekarang '+esc0(P.cur.x.kod)+').','hmi/snapshot y6')}});
+if(!h||!h.output||!P.cur)return;if(h.output.y6===false){const k=parseInt(String(P.cur.x.kod||'').replace(/\D/g,''),10);if(k>2)add('serius','Pam sirkulasi OFF','Pam sirkulasi OFF sedang pelan dah lepas P2 (sekarang '+esc0(P.cur.x.kod)+').'+(hn.live?'':' Bacaan terakhir '+fm(hn.masa)+', tak live.'),'bacaan HMI y6')}});
 tryF(()=>{/* 9 lapuk */
 const j=S.meta&&jamLepas(S.meta.dijana);if(j!=null&&j>1)add('amaran','Data lapuk','Sync terakhir '+umurTxt(j)+'. Acer patut sync tiap 15 minit: semak Acer hidup dan Task Scheduler.','meta/sync')});
 tryF(()=>{/* 10 kamera */
@@ -464,7 +464,7 @@ return '<button type="button" class="tk" data-act="tiket" data-key="'+esc(tkey(t
 const sortTk=(a,b)=>(num(a.keutamaan)||3)-(num(b.keutamaan)||3)||String(a.due||'9').localeCompare(String(b.due||'9'));
 
 const renderHero=()=>R('hero',()=>{
-const T=today(),P=pelanNow(),p=S.pelan,h=S.hmi;
+const T=today(),P=pelanNow(),p=S.pelan,x=hmiNow(),h=x.d;
 if(!p)return '<p class="mut">Data belum sampai</p>';
 const sm=pd(p.semai),hst=sm?dd(sm,T):null;
 let h1='<div class="mut">Trial V1 · '+esc(p.tanaman||'–')+' kitaran '+esc(p.kitaran==null?'–':p.kitaran)+'</div><div class="hst">HST '+(hst==null?'–':esc(hst))+'</div>';
@@ -474,8 +474,8 @@ if(b.length){const st=b[0].d,lm=b[b.length-1].d;let en=pd(p.tuai_akhir)||pd(p.tu
 h1+='<div class="barw"><div class="mark" style="left:'+Math.max(2,Math.min(98,dd(st,T)/tot*100)).toFixed(1)+'%">hari ni</div><div class="bar" role="img" aria-label="Peringkat P0 hingga P9">';
 b.forEach((y,i)=>{const z=i<b.length-1?b[i+1].d:en;const w=dd(y.d,z)/tot*100;const c=T>=z?'past':T>=y.d?'cur':'fut';h1+='<div class="sg '+c+'" style="width:'+w.toFixed(2)+'%" title="'+esc(y.x.kod)+' '+esc(y.x.peringkat||'')+'">'+esc(y.x.kod)+'</div>'});
 h1+='</div></div>'}
-h1+='<div class="grid3" style="margin-top:12px"><div class="tile"><div class="l">EC (sasaran '+fx(h&&h.sasaran_ec,2)+')</div><div class="big">'+fx(h&&h.ec,2)+'</div></div><div class="tile"><div class="l">pH (sasaran '+fx(h&&h.sasaran_ph,1)+')</div><div class="big">'+fx(h&&h.ph,2)+'</div></div><div class="tile"><div class="l">Suhu ayaq °C</div><div class="big">'+fx(h&&h.suhu,1)+'</div></div></div>';
-h1+='<div class="row" style="margin-top:10px">'+chip('neutral','Mod '+(h&&h.mode||'–'))+'<span class="mut">bacaan '+(h&&h.masa?esc(fm(h.masa)):'–')+'</span><span class="mut">Tuai: '+esc(p.tuai_mula||'–')+(p.tuai_akhir?' hingga '+esc(p.tuai_akhir):'')+'</span></div>';
+h1+='<div class="grid3'+(x.live?'':' lapuk')+'" style="margin-top:12px"><div class="tile"><div class="l">EC (sasaran '+fx(h&&h.sasaran_ec,2)+')</div><div class="big">'+fx(h&&h.ec,2)+'</div></div><div class="tile"><div class="l">pH (sasaran '+fx(h&&h.sasaran_ph,1)+')</div><div class="big">'+fx(h&&h.ph,2)+'</div></div><div class="tile"><div class="l">Suhu ayaq °C</div><div class="big">'+fx(h&&h.suhu,1)+'</div></div></div>';
+h1+='<div class="row" style="margin-top:10px">'+chip('neutral','Mod '+(h&&h.mode||'–'))+''+(x.live?'':chip('amaran','Tak live'))+'<span class="mut">bacaan '+(x.masa?esc(fm(x.masa)):'–')+'</span><span class="mut">Tuai: '+esc(p.tuai_mula||'–')+(p.tuai_akhir?' hingga '+esc(p.tuai_akhir):'')+'</span></div>';
 return h1});
 
 const renderUtama=()=>{
@@ -522,7 +522,10 @@ const hhmmss=s=>{const d=new Date(s);return isNaN(d)?'–':pad(d.getHours())+':'
 const hmiNow=()=>{/* pilih sumber: hmi/live kalau segar + comm_ok, kalau tak fallback hmi/snapshot (kelabu) */
 const L=S.live,j=L&&jamLepas(L.masa);
 if(L&&L.comm_ok!==false&&j!=null&&j*60<=5)return {d:L,live:true,masa:L.masa};
-const sn=S.hmi;return {d:sn||{},live:false,masa:sn&&sn.masa||(L&&L.masa)||null}};
+/* tak live: guna bacaan PALING BARU antara live terakhir dengan snapshot, supaya semua kotak tunjuk nombor yang sama */
+const sn=S.hmi,tm=y=>{const t=y?new Date(y.masa).getTime():NaN;return isNaN(t)?-1:t};
+if(L&&L.comm_ok!==false&&L.ec!=null&&tm(L)>tm(sn))return {d:L,live:false,masa:L.masa};
+return {d:sn||{},live:false,masa:sn&&sn.masa||(L&&L.masa)||null}};
 const skema=()=>{
 const x=hmiNow(),d=x.d,o=d.output||{},on=k=>x.live&&o[k]===true,c=k=>on(k)?' on':'';
 const pm=(k,cx,cy,l1,l2)=>'<circle class="pm'+c(k)+'" cx="'+cx+'" cy="'+cy+'" r="11"><title>'+esc(l1)+' '+(on(k)?'ON':'OFF')+'</title></circle><path d="M'+(cx-4)+' '+(cy-5)+'L'+(cx+6)+' '+cy+'L'+(cx-4)+' '+(cy+5)+'Z" style="fill:'+(on(k)?'#fff':'var(--mut)')+'"/><text x="'+(cx-18)+'" y="'+(cy-1)+'" text-anchor="end">'+esc(l1)+'</text><text x="'+(cx-18)+'" y="'+(cy+11)+'" text-anchor="end" class="'+(on(k)?'tn':'mt')+'">'+(x.live?(on(k)?'ON':'OFF'):'–')+'</text>';
@@ -557,7 +560,7 @@ if(!x.live)st.unshift(chip('amaran','Tak live (bacaan '+(x.masa?hh(x.masa):'–'
 return s+'<div class="row" style="margin-top:8px">'+st.join('')+'</div>'};
 const masaBacaan=()=>{const el=$('h-masa');if(!el)return;const x=hmiNow();const j=x.masa?jamLepas(x.masa):null;
 el.textContent='Bacaan '+(x.masa?hhmmss(x.masa):'–')+' · '+(j==null?'–':umurTxt(j))+(x.live?'':' · tak live')};
-setInterval(()=>{try{masaBacaan();if(!document.hidden)R('h-skema',()=>skema())}catch(e){}},30000);
+setInterval(()=>{try{masaBacaan();if(!document.hidden&&U.uid){R('h-skema',()=>skema());renderHero();tileHmi();centre?.refresh()}}catch(e){}},30000);
 
 /* ---- kad Alarm (v0.5): baca alarm/terkini + alarm/sejarah; admin ja boleh hantar ACK ke perintah/alarm_ack ---- */
 const AL_TAK_LIVE_MIN=7;/* penjaga tulis tiap 5 min kalau takdak ubah, task 1 min: 5 min ketat akan kelip kelabu, bagi lebih sikit */
@@ -610,15 +613,19 @@ await U.db.doc('perintah/alarm_ack').set({id,status:'baru',minta_masa:new Date()
 S.ack={id,status:'baru',minta_masa:new Date().toISOString(),oleh:U.emel};renderAlarm();toast('Perintah Clear dihantar')};
 setInterval(()=>{try{if(!document.hidden)renderAlarm()}catch(e){}},10000);
 
+/* kotak + lampu guna sumber SAMA dengan skematik (hmiNow). Tak live = kelabu + masa bacaan, lampu tak teka ON/OFF. */
+const tileHmi=()=>{const x=hmiNow(),h=x.d;
+R('h-tile',el=>{el.classList.toggle('lapuk',!x.live);if(h.ec==null&&h.mode==null)return kosong('Data belum sampai');
+const t=(l,v,s)=>'<div class="card tile"><div class="l mut">'+l+'</div><div class="big">'+v+'</div><div class="mut">'+s+'</div></div>';
+return t('EC (mS/cm)',fx(h.ec,2),'sasaran '+fx(h.sasaran_ec,2))+t('pH',fx(h.ph,2),'sasaran '+fx(h.sasaran_ph,1))+t('Suhu ayaq (°C)',fx(h.suhu,1),'&nbsp;')+t('Mod',esc(h.mode||'–'),(x.live?'live ':'tak live, bacaan ')+esc(x.masa?fm(x.masa):'–'))+t('State D500',esc(h.state==null?'–':h.state),'&nbsp;')+t('Alarm',esc(h.alarm==null?'–':h.alarm),h.alarm_aktif?'aktif':'tak aktif')+t('Level kod',esc(h.level_kod==null?'–':h.level_kod),'&nbsp;')});
+R('h-lamp',el=>{el.classList.toggle('lapuk',!x.live);const o=h.output;if(!o)return kosong('Data belum sampai');return OUT.map((n,i)=>{const on=x.live&&o['y'+i]===true;return '<div class="lamp'+(on?' on':'')+'"><i></i><span>Y'+i+' '+esc(n)+'<br><b>'+(x.live?(on?'ON':'OFF'):'–')+'</b></span></div>'}).join('')})};
+
 const renderHmi=()=>{
 const h=S.hmi;
 renderAlarm();
-R('h-ban',()=>{const j=jamLepas(h&&h.masa||S.meta&&S.meta.dijana);return '<div class="bnr'+(j!=null&&j>1?'':' ok')+'">Pantau ja. Nak kawal: Weintek kat rig.<br><b>Data harian (carta + tile): '+esc(umurTxt(j))+'</b>'+(j!=null&&j>1?' '+chip('amaran','Data lapuk'):'')+'</div>'});
+R('h-ban',()=>{const j=jamLepas(h&&h.masa||S.meta&&S.meta.dijana);return '<div class="bnr'+(j!=null&&j>1?'':' ok')+'">Pantau ja. Nak kawal: Weintek kat rig.<br><b>Carta 24 jam + jadual harian: '+esc(umurTxt(j))+'</b>'+(j!=null&&j>1?' '+chip('amaran','Data lapuk'):'')+'</div>'});
 R('h-skema',()=>skema());masaBacaan();
-R('h-tile',()=>{if(!h)return kosong('Data belum sampai');
-const t=(l,v,s)=>'<div class="card tile"><div class="l mut">'+l+'</div><div class="big">'+v+'</div><div class="mut">'+s+'</div></div>';
-return t('EC (mS/cm)',fx(h.ec,2),'sasaran '+fx(h.sasaran_ec,2))+t('pH',fx(h.ph,2),'sasaran '+fx(h.sasaran_ph,1))+t('Suhu ayaq (°C)',fx(h.suhu,1),'&nbsp;')+t('Mod',esc(h.mode||'–'),'bacaan '+esc(h.masa?fm(h.masa):'–'))+t('State D500',esc(h.state==null?'–':h.state),'&nbsp;')+t('Alarm',esc(h.alarm==null?'–':h.alarm),h.alarm_aktif?'aktif':'tak aktif')+t('Level kod',esc(h.level_kod==null?'–':h.level_kod),'&nbsp;')});
-R('h-lamp',()=>{const o=h&&h.output;if(!o)return kosong('Data belum sampai');return OUT.map((n,i)=>{const on=o['y'+i]===true;return '<div class="lamp'+(on?' on':'')+'"><i></i><span>Y'+i+' '+esc(n)+'<br><b>'+(on?'ON':'OFF')+'</b></span></div>'}).join('')});
+tileHmi();
 const sr=h&&Array.isArray(h.siri_24j)?h.siri_24j:[];
 const ch=(id,i,nama,dp,unit,tgt)=>R(id,el=>{carta(el,{nama,lab:sr.map(r=>r[0]),v:sr.map(r=>r[i]),tgt,unit,dp})});
 ch('h-c-ec',1,'EC 24 jam',2,'mS/cm',h&&h.sasaran_ec);ch('h-c-ph',2,'pH 24 jam',2,'',h&&h.sasaran_ph);ch('h-c-su',3,'Suhu ayaq 24 jam',1,'°C',null);

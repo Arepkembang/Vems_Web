@@ -125,7 +125,7 @@ window.VemsCentre = function ({S,U,$,esc:e,ST,tkey,hmiNow,showDlg,closeDlg,toast
         (t?pill(ST[t.status]||t.status,t.status==='blocked'?'warn':t.status==='done'?'ok':''):w?pill(workState(w)):btn('filter',k,'Fail','vx-inline'))+'</div>';
     }).join('');
     const h=hmiNow(),m=h.d;
-    const farm='<div class="vx-box"><div class="vx-between"><h3>Ladang V1</h3>'+link('hmi','Buka HMI')+'</div><div class="vx-vitals">'+
+    const farm='<div class="vx-box"><div class="vx-between"><h3>Ladang V1</h3>'+link('hmi','Buka HMI')+'</div><div class="vx-vitals'+(h.live?'':' lapuk')+'">'+
       [['EC',m.ec,2,'mS/cm'],['pH',m.ph,2,''],['Suhu',m.suhu,1,'°C']].map(([n,v,d,u])=>'<div><small>'+n+'</small><b>'+fx(v,d)+'</b> '+u+'</div>').join('')+'</div>'+
       (h.masa?pill(h.live?'Langsung':'Bacaan terakhir',h.live?'ok':'')+' '+time(h.masa):empty('Belum ada bacaan.'))+'</div>';
     const notice=S.alarm&&(Number(S.alarm.kod)>0||S.alarm.aktif===true||S.alarm.active===true)?'<a class="vx-alert" href="#hmi">Semak amaran ladang ↗</a>':'';
