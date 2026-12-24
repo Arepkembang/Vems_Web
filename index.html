@@ -337,7 +337,7 @@ kritikal:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.2 12.8l-1.4 1.4-2.8-2.
 info:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>',
 neutral:'<circle cx="12" cy="12" r="6"/>'};
 const chip=(lv,txt)=>'<span class="chip l-'+esc(lv)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(ICO[lv]||ICO.neutral)+'</svg>'+esc(txt==null?LBL[lv]:txt)+'</span>';
-const S={alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],cahaya:[],harian:[],pokok:[],pokok_nilai:[]};
+const S={alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],cahaya:[],harian:[],pokok:[],pokok_nilai:[],pkam:null,pkset:null,pokok_semak:[]};
 const U={fil:'Semua',v2m:'pro',got:0,db:undefined,admin:false,oleh:'Arif',uid:null,emel:'',rec:false,draf:{},topeng:{}};
 
 /* ---- toast + dialog ---- */
@@ -692,15 +692,23 @@ let pkKunci='';
 const pkHari=()=>S.pokok.map(x=>({d:pd(x.hari||x.id),x})).filter(y=>y.d).sort((a,b)=>a.d-b.d);
 const pkNilai=()=>S.pokok_nilai.slice().sort((a,b)=>String(a.id).localeCompare(String(b.id))).pop()||null;
 const pkPct=v=>num(v)==null?'–':(num(v)>0?'+':'')+num(v).toFixed(0)+' %';
-const renderPokok=()=>{const el=$('pk-isi');if(!el)return;const L=pkHari(),z=pkNilai();
-R('pk-kad',()=>'<a href="#pokok" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin:0 0 14px;text-decoration:none;color:inherit"><span><b>Pokok hari ke hari</b><br><span class="mut">'+esc(z?z.tajuk:'Gambar dan analisis tumbesaran')+'</span></span><span style="font-weight:700;color:var(--teal)">Buka</span></a>');
+/* amaran "pi tengok" (pokok_amaran.py). Admin ja boleh jawab (pokok_semak/<id>) dan hidupkan push (pokok_amaran/tetapan). */
+const PKJWP=[['sihat','Sihat'],['layu','Layu'],['rebah','Rebah'],['dimakan','Kena makan'],['mati','Mati']];
+const pkBuka=()=>{const j=new Set(S.pokok_semak.map(x=>x.id));return ((S.pkam||{}).aktif||[]).filter(x=>!j.has(x.id))};
+const pkAmaran=()=>{const a=S.pkam;if(!a)return '';const L=pkBuka(),on=!!(S.pkset||{}).hidup;
+let h='<h2>'+(L.length?'Pi tengok':'Amaran kamera')+'</h2>';
+h+=L.length?L.map(x=>'<div class="card"><div class="row">'+chip(x.tahap)+'<b>'+esc(x.tajuk)+'</b></div><p style="margin:8px 0">'+esc(x.teks)+'</p>'+(x.gambar?'<img data-p="'+esc(x.gambar)+'" alt="Kiri: sebelum. Kanan: sekarang" style="display:block;width:100%;max-width:560px;height:auto;margin:0 auto;border-radius:8px"><p class="mut" style="margin:6px 0">Kiri sebelum, kanan sekarang.</p>':'')+'<div class="mut">Dikesan '+esc(x.mula||'')+'</div>'+(U.admin&&x.cup?'<p style="margin:12px 0 6px"><b>Dah tengok? Macam mana keadaan dia?</b></p><div class="row" style="flex-wrap:wrap;gap:8px">'+PKJWP.map(([k,t])=>'<button type="button" class="mini" data-act="pksemak" data-id="'+esc(x.id)+'" data-j="'+k+'">'+t+'</button>').join('')+'</div>':'')+'</div>').join(''):'<div class="card">Takdak pokok yang perlu ditengok sekarang.</div>';
+h+='<div class="card"><p style="margin:0 0 8px">Kamera pantau <b>'+esc(a.dipantau)+'</b> cup.'+((a.kecik||[]).length?' Belum pantau sebab daun kecik atau kosong: '+esc(a.kecik.join(', '))+'.':'')+((a.perlahan||[]).length?' Paling perlahan 3 hari ni: '+esc(a.perlahan.join(', '))+'.':'')+'</p><p style="margin:0">Notifikasi ke phone: <b>'+(on?'ON':'OFF (senyap, tengok kat sini ja)')+'</b></p>'+(U.admin?'<button type="button" class="mini" data-act="pknotif" data-h="'+(on?'':'1')+'" style="margin-top:10px">'+(on?'Matikan notifikasi pokok':'Hidupkan notifikasi pokok')+'</button>':'')+'<p class="mut" style="margin:10px 0 0">Kamera nampak daun berkurang ja. Bintik kecik, serangga, bawah daun dan akar kena tengok sendiri. Pukul 10 pagi–12 tengah hari tak dikira sebab bayang.</p></div>';
+return h};
+const renderPokok=()=>{const el=$('pk-isi');if(!el)return;const L=pkHari(),z=pkNilai(),nB=pkBuka().length;
+R('pk-kad',()=>'<a href="#pokok" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin:0 0 14px;text-decoration:none;color:inherit"><span><b>Pokok hari ke hari</b><br><span class="mut">'+(nB?'<b style="color:var(--kritikal)">'+nB+' perlu ditengok</b>':esc(z?z.tajuk:'Gambar dan analisis tumbesaran'))+'</span></span><span style="font-weight:700;color:var(--teal)">Buka</span></a>');
 const tr=y=>S.trend.find(t=>(t.hari||t.id)===y)||{};
-const kunci=JSON.stringify([S.pokok,S.pokok_nilai,U.pkH,U.pkT,L.map(y=>{const t=tr(ymd(y.d));return [t.ec_purata,t.ph_purata,t.suhu_max]}),S.pelan]);
+const kunci=JSON.stringify([S.pkam,S.pkset,S.pokok_semak,U.admin,S.pokok,S.pokok_nilai,U.pkH,U.pkT,L.map(y=>{const t=tr(ymd(y.d));return [t.ec_purata,t.ph_purata,t.suhu_max]}),S.pelan]);
 if(kunci===pkKunci&&el.children.length)return;pkKunci=kunci;
 if(!L.length){el.innerHTML=kosong('Belum ada gambar pokok.');return}
 R('pk-isi',()=>{
 let i=L.findIndex(y=>ymd(y.d)===U.pkH);if(i<0)i=L.length-1;const cur=L[i],x=cur.x,hk=hstKod(cur.d),tanda=U.pkT&&x.tanda;
-let h='';
+let h=nB?pkAmaran():'';
 if(z)h+='<div class="card"><div class="row">'+chip(z.tahap)+'<b>'+esc(z.tajuk)+'</b></div><p style="margin:8px 0">'+esc(z.teks)+'</p>'+((z.tindakan||[]).length?'<ul style="margin:0 0 8px;padding-left:20px">'+z.tindakan.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+'<div class="mut">'+esc(z.oleh||'')+' · '+dm(pd(z.hari||z.id))+'</div></div>';
 h+='<div class="card logc"><div class="row sp" style="flex-wrap:nowrap"><button type="button" data-act="pkhari" data-d="'+(i>0?ymd(L[i-1].d):'')+'" aria-label="Hari sebelum"'+(i>0?'':' disabled')+'>◀</button><div style="text-align:center"><b>'+dm(cur.d)+'</b><div class="mut">Hari '+(hk.hst==null?'–':esc(hk.hst))+' lepas semai'+(x.jam_gambar?' · '+esc(x.jam_gambar):'')+'</div></div><button type="button" data-act="pkhari" data-d="'+(i<L.length-1?ymd(L[i+1].d):'')+'" aria-label="Hari lepas ni"'+(i<L.length-1?'':' disabled')+'>▶</button></div>'+
 '<img data-p="'+esc(tanda?x.tanda:x.gambar)+'" alt="Gambar rack '+dm(cur.d)+(tanda?' dengan daun yang dikira':'')+'" style="margin-left:auto;margin-right:auto">'+
@@ -708,6 +716,7 @@ h+='<div class="card logc"><div class="row sp" style="flex-wrap:nowrap"><button 
 (x.nota?'<p class="mut" style="margin:8px 0 0">'+esc(x.nota)+'</p>':'')+
 ((x.ulasan||[]).length?'<h3 style="margin-top:14px">Analisis '+dm(cur.d)+(x.separa?' (setakat ni)':'')+'</h3><ul style="margin:0;padding-left:20px">'+x.ulasan.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+'</div>';
 if(L.filter(y=>num(y.x.jumlah_cm2)!=null).length>1)h+='<div class="card"><h3>Jumlah daun 30 pokok sampel (cm²)</h3><div id="pk-carta" class="chart"></div></div>';
+if(!nB)h+=pkAmaran();
 h+='<h2>Hari ke hari</h2><div class="card scroll"><table><thead><tr><th>Hari</th><th>Umur</th><th>Daun cm²</th><th>Naik sehari</th><th>Cahaya rack*</th><th>Air ≥30 °C</th><th>EC</th><th>pH</th><th>Air max °C</th></tr></thead><tbody>'+L.slice().reverse().map(y=>{const t=tr(ymd(y.d));return '<tr><td>'+dm(y.d)+'</td><td>'+esc(hstKod(y.d).hst==null?'–':hstKod(y.d).hst)+'</td><td>'+fx(y.x.jumlah_cm2,1)+'</td><td>'+pkPct(y.x.tumbuh_pct)+'</td><td>'+fx((y.x.alam||{}).cahaya_rack,0)+(y.x.separa?' (separa)':'')+'</td><td>'+(num((y.x.alam||{}).jam_air_30)==null?'–':y.x.alam.jam_air_30+' jam')+'</td><td>'+fx(t.ec_purata,2)+'</td><td>'+fx(t.ph_purata,2)+'</td><td>'+fx(t.suhu_max,1)+'</td></tr>'}).join('')+'</tbody></table></div><p class="mut">* mol/m² sehari, anggaran dari cuaca kawasan. Sasaran SFA: anak benih 7–10, pokok muda 12–15.</p>';
 const kp=x.kumpulan;h+='<h2>Apa yang bagi beza?</h2>';
 if(kp&&(kp.baris||[]).length){const mx=Math.max(1,...kp.baris.map(b=>Math.abs(num(b.naik_pct)||0)));h+='<div class="card"><p class="mut" style="margin:0 0 10px">Daun naik sejak '+dm(pd(kp.dari))+', setiap cup banding dengan diri sendiri.</p>'+[['paip','Cahaya: ikut paip'],['tingkat','Cahaya: ikut tingkat'],['bilangan','Anak pokok satu cup']].map(([j,t])=>{const bs=kp.baris.filter(b=>b.jenis===j);return bs.length?'<h3 style="margin:14px 0 6px">'+t+'</h3>'+bs.map(b=>{const v=num(b.naik_pct)||0;return '<div class="row" style="flex-wrap:nowrap;margin:6px 0"><span style="width:118px;font-size:14px">'+esc(b.nama)+' <span class="mut">('+esc(b.cup)+')</span></span><div style="flex:1;background:var(--bg);border-radius:4px;height:14px"><div style="width:'+(Math.max(0,v)/mx*100).toFixed(0)+'%;height:14px;border-radius:4px;background:var(--leaf)"></div></div><span style="width:58px;text-align:right">'+pkPct(v)+'</span></div>'}).join(''):''}).join('')+'<p class="mut" style="margin:12px 0 0">Nombor dalam kurungan = bilangan cup. Beza kecik dengan cup sikit belum bermakna.</p></div>'}
@@ -1128,6 +1137,8 @@ if(TULIS.includes(a)&&!U.admin){toast('Mod lihat ja');return}
 if(a==='keluar')await sb.auth.signOut();
 else if(a==='pkhari'){if(b.dataset.d){U.pkH=b.dataset.d;renderPokok()}}
 else if(a==='pktanda'){U.pkT=!U.pkT;renderPokok()}
+else if(a==='pksemak'){const j=b.dataset.j;if(!PKJWP.some(x=>x[0]===j))return;await U.db.doc('pokok_semak/'+b.dataset.id).set({jawapan:j,masa:new Date().toISOString(),oleh:U.emel});toast('Direkod. Terima kasih')}
+else if(a==='pknotif'){await U.db.doc('pokok_amaran/tetapan').set({hidup:b.dataset.h==='1',masa:new Date().toISOString(),oleh:U.emel});toast(b.dataset.h==='1'?'Notifikasi pokok ON':'Notifikasi pokok OFF')}
 else if(a==='lupa')tunjukAuth('lupa');
 else if(a==='balik')tunjukAuth('login');
 else if(a==='pasang'){if(bip){const p=bip;bip=null;$('btn-pasang').hidden=true;p.prompt()}}
@@ -1206,7 +1217,7 @@ tutup:()=>{mati=true;clearTimeout(tm);clearInterval(tv);document.removeEventList
 if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}Object.keys(LK).forEach(k=>delete LK[k]);Object.keys(LD).forEach(k=>delete LD[k])}}};
 
 /* ---- login / peranan ---- */
-const TULIS=['alminta','alya','splulus','spya','sptolak','tiketbaru','simpanbaru','lulus','tolak','st','komen','bukti','catsimpan'];
+const TULIS=['alminta','alya','splulus','spya','sptolak','tiketbaru','simpanbaru','lulus','tolak','st','komen','bukti','catsimpan','pksemak','pknotif'];
 const cfg=window.VEMS_CONFIG||{};
 let sb=null,bip=null,tmKosong=0;
 const AB=$('auth-b');
@@ -1233,7 +1244,7 @@ if(error){amsg(rangkai(error)?'Tak dapat sambung. Cuba lagi.':'Tak dapat tukar: 
 U.rec=false;toast('Password dah ditukar');const r=await sb.auth.getSession();if(r.data&&r.data.session)masuk(r.data.session);else tunjukAuth('login')}})});
 
 const reset=()=>{centre?.stop();document.querySelector('.vx-account').open=false;if(U.db){try{U.db.tutup()}catch(e){}}U.db=undefined;U.got=0;U.late=false;U.uid=null;U.admin=false;
-Object.assign(S,{alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],kc:[],cahaya:[],harian:[],sp:null,pokok:[],pokok_nilai:[]});
+Object.assign(S,{alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],kc:[],cahaya:[],harian:[],sp:null,pokok:[],pokok_nilai:[],pkam:null,pkset:null,pokok_semak:[]});
 U.draf={};U.topeng={};U.tiketLoaded=false;U.lapHari=null;U.cadHari=null;$('usr').textContent='';$('btn-notif').hidden=true;
 clearTimeout(tmKosong);closeDlg()};
 const keluarUi=()=>{reset();tunjukAuth('login')};
@@ -1257,8 +1268,8 @@ U.db=db;U.tiketLoaded=false;U.got=0;U.late=false;renderBanner();
 const sub=(ref,fn)=>{try{ref.onSnapshot(s=>{try{U.got++;fn(s)}catch(e){}render()},()=>{})}catch(e){}};
 const kol=(n,k)=>sub(db.collection(n),s=>{if(k==='tiket')U.tiketLoaded=true;S[k]=s.docs.map(d=>Object.assign({id:d.id},JSON.parse(JSON.stringify(d.data()||{}))))});
 const dok=(p,k)=>sub(db.doc(p),s=>{S[k]=s.exists?JSON.parse(JSON.stringify(s.data())):null});
-dok('meta/sync','meta');dok('hmi/snapshot','hmi');dok('hmi/live','live');dok('alarm/terkini','alarm');dok('alarm/sejarah','alsej');dok('perintah/alarm_ack','ack');dok('perintah/setpoint','sp');dok('pelan/semasa','pelan');dok('perjalanan/v1','v1');dok('v2/fasa','v2');
-kol('trend','trend');kol('kamera','kamera');kol('tiket','tiket');kol('milestone','milestone');kol('keputusan','keputusan');kol('aktiviti','aktiviti');kol('release','release');kol('catatan','catatan');kol('cahaya','cahaya');kol('laporan_harian','harian');kol('keputusan_cadangan','kc');kol('pokok','pokok');kol('pokok_nilai','pokok_nilai');
+dok('meta/sync','meta');dok('hmi/snapshot','hmi');dok('hmi/live','live');dok('alarm/terkini','alarm');dok('alarm/sejarah','alsej');dok('perintah/alarm_ack','ack');dok('perintah/setpoint','sp');dok('pelan/semasa','pelan');dok('perjalanan/v1','v1');dok('v2/fasa','v2');dok('pokok_amaran/terkini','pkam');dok('pokok_amaran/tetapan','pkset');
+kol('trend','trend');kol('kamera','kamera');kol('tiket','tiket');kol('milestone','milestone');kol('keputusan','keputusan');kol('aktiviti','aktiviti');kol('release','release');kol('catatan','catatan');kol('cahaya','cahaya');kol('laporan_harian','harian');kol('keputusan_cadangan','kc');kol('pokok','pokok');kol('pokok_nilai','pokok_nilai');kol('pokok_semak','pokok_semak');
 tmKosong=setTimeout(()=>{if(!U.got){U.late=true;renderBanner()}},10000)};
 
 /* ---- PWA ---- */
