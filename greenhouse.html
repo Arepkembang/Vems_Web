@@ -73,7 +73,7 @@ h2{font-size:21px;line-height:1.15;margin:0;font-weight:700}
 .pl{list-style:none;margin:0;padding:0 16px}.pl li{display:flex;gap:14px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.pl b{white-space:nowrap;font-weight:600;color:var(--hot)}
 #st{padding:18px 16px;color:var(--mute);font-size:14px;margin:0}
 </style>
-<section id="p"><div id="list"><header><a href="./" style="color:inherit;font-weight:600">Balik ke VEMS</a><h1>V2 belakang rumah</h1><p>Wet box V3, panel yang ada dan greenhouse dalam satu design. <b>Belum lulus beli:</b> tunggu Arif OK bajet dan Andy semak struktur dengan elektrik.</p><p id="pt"></p><div id="mod" role="group" aria-label="Pilih paparan"><button id="m-pelan">Pelan</button><button id="m-beli">Beli</button><button id="m-pasang">Cara pasang</button></div><div id="bud"></div><p id="pj" class="pasang" style="margin-top:12px"></p></header>
+<section id="p"><div id="list"><header><a href="./" style="color:inherit;font-weight:600">Balik ke VEMS</a><h1>V2 belakang rumah</h1><p>Wet box V3, panel yang ada dan greenhouse dalam satu design. Harga dah OK. <b>Jangan beli lagi:</b> Andy tengah semak struktur dan elektrik.</p><p id="pt"></p><div id="mod" role="group" aria-label="Pilih paparan"><button id="m-pelan">Pelan</button><button id="m-beli">Beli</button><button id="m-pasang">Cara pasang</button></div><div id="bud"></div><p id="pj" class="pasang" style="margin-top:12px"></p></header>
 <div id="ctl" class="beli"><div id="chips" role="group" aria-label="Pilih bahagian"></div><div id="sus"><span>Susun ikut</span><button id="s-kedai" aria-pressed="true">Kedai</button><button id="s-kerja" aria-pressed="false">Kerja</button><button id="s-kosong" aria-pressed="false">Belum ada supplier</button></div></div>
 <div id="pelan" class="pelan"></div><div id="rows" class="beli"></div><div id="langkah" class="pasang"></div><p id="st"></p></div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
@@ -167,14 +167,14 @@ STORE.pantau('pasang',D=>{for(const k in PS) delete PS[k]; for(const [k,v] of D)
 // ---------- 3D, ukuran dalam mm, sama nombor dengan rev D2 ----------
 if(!window.THREE||!THREE.OrbitControls) $('msg').textContent='3D tak dapat dibuka. Senarai kat bawah masih boleh pakai.';
 else try{
-const T3=THREE, L=2743,h=L/2,YB=-180,YF=-2134,YC=(YB+YF)/2,T=Math.tan(25*Math.PI/180),BT=1990,FO=YF-25,RO=YB+25,ZR=BT+27.6+(YC-FO)*T,YD=-1624,O=-h-3210,XT=O-300,X=x=>O+x;
+const T3=THREE, L=2743,h=L/2,YB=-180,YF=-2134,YC=(YB+YF)/2,T=Math.tan(25*Math.PI/180),BT=1990,FO=YF-25,RO=YB+25,ZR=BT+27.6+(YC-FO)*T,YD=-1624,WX=-h-2450,XT=-300,X=x=>x,SD=960,D=p=>[WX-p[1],p[0]-SD,p[2]];
 const zt=y=>ZR-Math.abs(y-YC)*T;
 const V=(x,y,z)=>new T3.Vector3(x/1000,z/1000,-y/1000);
 const R=new T3.WebGLRenderer({antialias:true,alpha:true}); R.setPixelRatio(Math.min(devicePixelRatio,2)); R.outputEncoding=T3.sRGBEncoding; $('v').prepend(R.domElement);
 const sc=new T3.Scene(), cam=new T3.PerspectiveCamera(38,1,.05,60), ct=new T3.OrbitControls(cam,R.domElement); ct.maxPolarAngle=Math.PI*.52; ct.minDistance=.6; ct.maxDistance=16;
 sc.add(new T3.HemisphereLight(0xffffff,0x8a857c,.9)); const sun=new T3.DirectionalLight(0xfff4e2,.95); sun.position.set(-4,7,6); sc.add(sun);
 const lin=c=>new T3.Color(c).convertSRGBToLinear(), M=(c,o={})=>new T3.MeshStandardMaterial({roughness:.65,...o,color:lin(c),emissive:lin(o.emissive||0)}), lut=(c,o)=>M(c,{transparent:true,opacity:o,side:T3.DoubleSide,depthWrite:false,roughness:.15});
-const m={blk:M(0x1d2022,{roughness:.45}),pvc:M(0xeef0ee),wall:M(0xe4e1da,{roughness:.95}),floor:M(0xb9b5ad,{roughness:.95}),film:lut(0xdff3ff,.24),net:lut(0x0c0f10,.42),slat:M(0x25292b),wood:M(0x9b5a30),bin:M(0xdfe0da),grey:M(0x8d9496),blok:M(0xa3a098),leaf:M(0x4f9a33,{side:T3.DoubleSide}),bag:M(0xf4f4ef),coco:M(0x5a3820),wire:M(0x9aa2a4,{metalness:.4}),bulb:M(0xffd58a,{emissive:0xffb84a,emissiveIntensity:.8}),glow:M(0xffffff,{emissive:0xffffff,emissiveIntensity:.7}),pipe:M(0x25292b),blue:M(0x2b6fc4),box:M(0xd4d7d6),skru:M(0xb9c0c2,{metalness:.5}),fan:M(0x3a3f41),merah:M(0xd0201a),kuning:M(0xf2c21a),foil:lut(0xc9d2d6,.55),teal:M(0x1fa3a3),oren:M(0xe6a01a),kotak:M(0x8fa3ac)};
+const m={blk:M(0x1d2022,{roughness:.45}),pvc:M(0xeef0ee),wall:M(0xe4e1da,{roughness:.95}),floor:M(0xb9b5ad,{roughness:.95}),film:lut(0xdff3ff,.24),net:lut(0x0c0f10,.42),slat:M(0x25292b),wood:M(0x9b5a30),bin:M(0xdfe0da),grey:M(0x8d9496),blok:M(0xa3a098),leaf:M(0x4f9a33,{side:T3.DoubleSide}),bag:M(0xf4f4ef),coco:M(0x5a3820),wire:M(0x9aa2a4,{metalness:.4}),bulb:M(0xffd58a,{emissive:0xffb84a,emissiveIntensity:.8}),glow:M(0xffffff,{emissive:0xffffff,emissiveIntensity:.7}),pipe:M(0x25292b),blue:M(0x2b6fc4),box:M(0xd4d7d6),skru:M(0xb9c0c2,{metalness:.5}),fan:M(0x3a3f41),merah:M(0xd0201a),kuning:M(0xf2c21a),foil:lut(0xc9d2d6,.55),awning:lut(0x7d8f93,.45),bag2:M(0x2c3a42,{roughness:.2}),teal:M(0x1fa3a3),oren:M(0xe6a01a),kotak:M(0x8fa3ac)};
 const hot=M(0xf04a0a,{emissive:0x7a1f00,emissiveIntensity:.55}), hotL=M(0xf04a0a,{transparent:true,opacity:.6,side:T3.DoubleSide,depthWrite:false,emissive:0x7a1f00}), ghost=M(0x5d676b,{transparent:true,opacity:.10,depthWrite:false,side:T3.DoubleSide});
 const P=[]; let id='',cut='';
 const add=(g,mt)=>{const o=new T3.Mesh(g,mt); o.userData={id,cut,mt}; if(id) P.push(o); sc.add(o); return o};
@@ -185,7 +185,9 @@ const line=(p,d,mt)=>{for(let i=0;i<p.length-1;i++){rod(p[i],p[i+1],d,mt); if(i)
 const quad=(p,mt)=>{const g=new T3.BufferGeometry(),v=p.map(q=>V(...q)),ix=[]; for(let i=1;i<p.length-1;i++) ix.push(0,i,i+1); g.setFromPoints(v); g.setIndex(ix); g.computeVertexNormals(); const o=add(g,mt); o.renderOrder=mt==m.net?1:2; return o};
 const bar=(x,y0,y1,z,s=25)=>box(x-s/2,y0,z-12.5,x+s/2,y1,z+12.5,m.blk);
 // tapak
-box(-6300,-3900,-60,1900,0,0,m.floor); box(-6300,0,-60,1900,110,2900,m.wall); box(-5870,-1500,0,-5760,0,2300,m.wall);
+box(WX-110,-3900,-60,1900,0,0,m.floor); box(WX-110,0,-60,1900,110,2900,m.wall); box(WX-110,-2500,-60,WX,0,2900,m.wall);
+box(WX-4,-1560,1290,WX+22,-260,2250,m.slat); for(const y of [-1500,-890]) box(WX+20,y,1350,WX+26,y+570,2190,m.bag2); // tingkap rumah
+box(WX,-2500,2640,WX+1150,-20,2665,m.awning); for(const y of [-2450,-1250,-60]) box(WX,y,2600,WX+1150,y+40,2640,m.wire);
 // G01
 id='G01'; for(const x of [-h+12.5,0,h-12.5]) for(const y of [YB-25,YF+25]){cut='Tiang, 1990 mm'; box(x-12.5,y-25,0,x+12.5,y+25,BT,m.blk)}
 cut='Beam tepi bumbung, 2743 mm'; box(-h,YB,BT-50,h,RO,BT,m.blk); box(-h,FO,BT-50,h,YF,BT,m.blk);
@@ -223,17 +225,19 @@ cut='Bangku'; for(const d of [76,172,268]) box(-h+350,FO-d-44,400,h-350,FO-d+44,
 id='G13'; {const seg=(a,b,n,sag)=>{const q=[]; for(let i=0;i<=n*2;i++){const t=i/(n*2); q.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t-sag*4*t*(1-t)])} for(let i=0;i<q.length-1;i++) rod(q[i],q[i+1],6,m.pipe,5); for(let i=1;i<q.length;i+=2) bola([q[i][0],q[i][1],q[i][2]-45],44,m.bulb)}; const e=1950; seg([-h,FO-122,e],[0,FO-122,e],6,60); seg([0,FO-122,e],[h,FO-122,e],6,60); for(const X of [-h-35,h+45]){seg([X,FO-20,zt(FO-20)],[X,YC,ZR-10],5,40); seg([X,YC,ZR-10],[X,RO+15,zt(RO+15)],5,40)}}
 // pindah hydro
 const RX=-h+46, RT=[-317,-567,-817,-1067];
-id='H01'; line([[X(3316),-317,607],[X(3282),-317,606],[X(3282),-45,603],[X(3282),-45,388],[X(-290),-45,352],[X(-290),-150,350],[X(-290),-150,285]],42,m.teal);
-id='H02'; line([[X(-150),-45,225],[X(3340),-45,225],[X(3340),-45,1500],[X(3340),-317,1500],[X(3340),-317,1459]],27,m.blue);
-id='H03'; for(const p of [[X(3282),-317,606],[X(3282),-45,388],[X(-290),-45,352]]) bola(p,60,m.grey); for(const p of [[X(3340),-45,225],[X(3340),-45,1500],[X(3340),-317,1500]]) bola(p,42,m.grey); for(const x of [X(1100),X(2700)]){rod([x-30,-45,366+x*0],[x+30,-45,366],64,m.grey); rod([x-24,-45,225],[x+24,-45,225],46,m.grey)}
-id='H04'; rod([X(850),-45,225],[X(960),-45,225],50,m.wood);
+const GX=-h+72; // GX = tempat paip naik kat bucu greenhouse
+id='H01'; line([[-h+106,-317,607],[GX,-317,606],[GX,-45,603],[GX,-45,382],[WX+45,-45,352],D([-290,-45,340]),D([-290,-150,338]),D([-290,-150,285])],42,m.teal);
+id='H02'; line([D([-150,-45,225]),[WX+45,-45,225],[-h+130,-45,225],[-h+130,-45,1500],[-h+130,-317,1500],[-h+130,-317,1459]],27,m.blue);
+id='H03'; for(const p of [[GX,-317,606],[GX,-45,382],[WX+45,-45,352],D([-290,-45,340])]) bola(p,60,m.grey); for(const p of [[WX+45,-45,225],[-h+130,-45,225],[-h+130,-45,1500],[-h+130,-317,1500]]) bola(p,42,m.grey); for(const x of [WX+700,WX+2000]){rod([x-30,-45,365],[x+30,-45,365],64,m.grey); rod([x-24,-45,225],[x+24,-45,225],46,m.grey)}
+id='H04'; rod(D([350,-45,225]),D([460,-45,225]),50,m.wood);
 id='H06'; for(const x of [RX+110,RX+1110]) for(const y of [-315,-1069]) box(x-75,y-75,0,x+75,y+75,150,m.blok);
 id='Rack hidroponik'; for(const x of [RX+110,RX+1110]) for(const y of [-285,-1099]) rod([x,y,150],[x,y,1400],34,m.pvc); for(const z of [607,1017,1427]){for(const y of RT) rod([RX+60,y,z],[RX+1160,y,z],76,m.pvc,18); for(const x of [RX+110,RX+1110]) box(x-17,-1117,z-64,x+17,-267,z-38,m.pvc)}
-// dinding: wet box V3, dry box yang ada, kotak botol, Kotak GH
+// set dinding rumah: ditulis ikut koordinat design, D() yang pusing
+{const B0=box,R0=rod,L0=line,P0=bola; {const box=(a,b,c,d,e,f,t)=>B0(WX-b,a-SD,c,WX-e,d-SD,f,t),rod=(a,b,...r)=>R0(D(a),D(b),...r),line=(p,...r)=>L0(p.map(D),...r),bola=(p,...r)=>P0(D(p),...r);
 id='Tangki 20 L + mini cell'; rod([XT,-170,0],[XT,-170,300],300,m.bin,32); id='Panel PLC'; box(X(460),-200,752,X(760),0,1152,m.grey); box(X(525),-206,880,X(695),-200,1000,m.slat);
 id='P02'; rod([X(760),-100,1080],[X(796),-100,1080],46,m.merah,20); box(X(760),-140,1040,X(768),-60,1120,m.kuning);
 id='P04'; {const o=rod([XT,-170,5],[XT,-170,290],322,m.foil,32); o.renderOrder=3}
-id='T02'; box(-3300,-1500,0,-2900,-1250,60,m.slat); box(-3290,-1490,60,-2910,-1260,75,m.coco); id='T03'; for(const [x,c] of [[X(980),m.blue],[X(1140),m.wood]]) rod([x,-260,0],[x,-260,260],140,c,20);
+id='T02'; box(-1350,-650,0,-950,-400,60,m.slat); box(-1340,-640,60,-960,-410,75,m.coco); id='T03'; for(const [x,c] of [[-1120,m.blue],[-960,m.wood]]) rod([x,-260,0],[x,-260,260],140,c,20);
 id='W01'; box(X(-737),-25,520,X(-143),-10,940,m.pvc); box(X(-745),-190,400,X(-135),-10,515,m.pvc); box(X(-135),-235,5,X(45),-4,390,m.pvc);
 id='W02'; {const o=box(X(-721),-314,549,X(-159),-38,921,m.film); o.renderOrder=2}
 id='W04'; for(const x of [-635,-245]) rod([X(x),-100,533],[X(x),-100,720],114,m.pvc,22); rod([X(-635),-100,720],[X(-635),-100,800],50,m.slat);
@@ -251,15 +255,19 @@ id='W22'; box(X(52),-385,0,X(452),-85,315,m.kotak); id='W23'; box(X(232),-393,23
 id='K01'; box(X(514.5),-38,660,X(705.5),0,724,m.bag); id='L01'; box(X(514.5),-38,580,X(705.5),0,643,m.bag);
 id='K07'; box(X(510),-75,420,X(710),0,540,m.box); for(const x of [532,563,594,625,656,687]) rod([X(x),-32,404],[X(x),-32,420],16,m.slat,8);
 id='K10'; line([[X(720),-115,752],[X(738),-70,600],[X(738),-40,420],[X(687),-32,392],[X(687),-32,410]],9,m.kuning);
-id='K02'; box(X(560),-55,1290,X(620),0,1375,m.bag); id='K03'; box(X(660),-55,1290,X(715),0,1375,m.bag); id='K14'; line([[X(700),-20,692],[X(800),-20,692],[X(800),-20,1330],[X(715),-20,1330]],9,m.pipe); box(X(785),-34,960,X(815),0,1010,m.box);
-id='K05'; line([[X(742),-20,440],[X(742),-20,485],[X(3150),-20,485],[X(3150),-20,1885],[X(3630),-20,1885],[X(3630),-255,1885],[X(3630),-255,1835]],32,m.oren);
-id='K04'; line([[X(594),-32,404],[X(600),-32,370],[X(735),-22,385],[X(742),-20,440]],9,m.pipe); line([[X(3630),-255,1835],[X(3640),-250,1800],[X(3731),-239,1810]],9,m.pipe); id='L04'; line([[X(625),-32,404],[X(640),-32,378],[X(735),-24,395],[X(740),-20,440]],10,m.wire); line([[X(3630),-255,1835],[X(3560),-420,1500],[X(3500),-567,1385]],10,m.wire);
-id='K11'; box(X(3715),-260,1820,X(3825),-218,1880,m.slat); id='K12'; line([[X(3745),-239,1820],[X(3620),-300,1780],[X(3400),-305,1800]],8,m.pipe); rod([X(3540),-303,1788],[X(3480),-304,1793],20,m.slat,10); line([[X(3800),-239,1820],[X(3900),-239,1790],[X(4000),-239,1830]],8,m.pipe); rod([X(3880),-239,1796],[X(3930),-239,1800],20,m.slat,10);
-id='V01'; box(X(3360),-365,1735,X(3398),-245,1855,m.fan); rod([X(3356),-305,1795],[X(3402),-305,1795],104,m.wire,20); box(X(3368),-325,1855,X(3390),-285,1940,m.fan);
+id='K02'; box(X(830),-55,1050,X(890),0,1135,m.bag); id='K03'; box(X(830),-55,940,X(890),0,1025,m.bag); id='K14'; line([[X(700),-20,692],[X(860),-20,692],[X(860),-20,940]],9,m.pipe); box(X(842),-34,800,X(878),0,850,m.box);
+id='K05'; L0([D([742,-20,440]),D([742,-20,485]),[WX+20,-20,485],[-h-60,-20,485],[-h-60,-20,1885],[-h+420,-20,1885],[-h+420,-255,1885],[-h+420,-255,1835]],32,m.oren);
+id='K04'; line([[594,-32,404],[600,-32,370],[735,-22,385],[742,-20,440]],9,m.pipe); id='L04'; line([[625,-32,404],[640,-32,378],[735,-24,395],[740,-20,440]],10,m.wire);
+id='F01'; box(527,-8,87,677,0,187,m.slat); rod([536,-45,137],[626,-45,137],62,m.slat,18); box(626,-82,101,662,-10,173,m.blue); id='F02'; rod([735,-60,95],[735,-60,190],70,m.blue); id='F12'; rod([800,-66,185],[800,-54,185],60,m.bag,20); id='F03'; box(840,-82,115,880,-38,160,m.wood);
+}}
+// dalam greenhouse: hujung kabel, kipas, lampu
+{const Q=x=>x-h-3210;
+id='K04'; line([[Q(3630),-255,1835],[Q(3640),-250,1800],[Q(3731),-239,1810]],9,m.pipe); id='L04'; line([[Q(3630),-255,1835],[Q(3560),-420,1500],[Q(3500),-567,1385]],10,m.wire);
+id='K11'; box(Q(3715),-260,1820,Q(3825),-218,1880,m.slat); id='K12'; line([[Q(3745),-239,1820],[Q(3620),-300,1780],[Q(3400),-305,1800]],8,m.pipe); rod([Q(3540),-303,1788],[Q(3480),-304,1793],20,m.slat,10); line([[Q(3800),-239,1820],[Q(3900),-239,1790],[Q(4000),-239,1830]],8,m.pipe); rod([Q(3880),-239,1796],[Q(3930),-239,1800],20,m.slat,10);
+id='V01'; box(Q(3360),-365,1735,Q(3398),-245,1855,m.fan); rod([Q(3356),-305,1795],[Q(3402),-305,1795],104,m.wire,20); box(Q(3368),-325,1855,Q(3390),-285,1940,m.fan);}
 id='L02'; for(const y of [-567,-817]) for(const z of [975,1385]) box(RX+110,y-20,z-8,RX+1110,y+20,z+6,m.glow);
 // siram
-id='F01'; box(X(527),-8,87,X(677),0,187,m.slat); rod([X(536),-45,137],[X(626),-45,137],62,m.slat,18); box(X(626),-82,101,X(662),-10,173,m.blue); id='F02'; rod([X(760),-60,95],[X(760),-60,190],70,m.blue); id='F12'; rod([X(850),-66,185],[X(850),-54,185],60,m.bag,20); id='F03'; box(X(905),-82,115,X(945),-38,160,m.wood);
-id='F04'; line([[X(676),-60,137],[h-340,-60,137],[h-340,-300,137],[h-340,-300,440],[h-340,-1960,440]],16,m.pipe);
+id='F04'; line([D([676,-60,137]),[WX+60,-60,137],[h-340,-60,137],[h-340,-300,137],[h-340,-300,440],[h-340,-1960,440]],16,m.pipe);
 const pos=[]; for(let k=0;k<4;k++) for(const s of [-150,150]) pos.push([h-340+s,-465-470*k]);
 for(const [x,y] of pos){id='F09'; rod([x,y,90],[x,y,116],290,m.grey,26); id='F07'; rod([x,y,116],[x,y,416],256,m.bag,26); id='F08'; rod([x,y,416],[x,y,422],234,m.coco,26); const q=x<h-340?70:-70; id='F06'; rod([x+q,y,405],[x+q,y,480],9,m.slat,6); rod([x+q,y,475],[h-340,y,440],6,m.slat,5); id='F10'; rod([x,y,425],[x,y,1980],4,m.bag,4)}
 id='F10'; for(const s of [-150,150]) rod([h-340+s,YB-30,1980],[h-340+s,YF+30,1980],6,m.wire,5);
@@ -281,7 +289,7 @@ let step=null; window.tandaLangkah=i=>{step=i; mark=null; cat(); btn(); if(i==nu
  const p={potong:'Depan',dinding:'Depan',tegak:'Depan',anchor:'Depan',hujung:'Kiri',kuda:'Depan',bumbung:'Depan',tingkap:'Kiri',lampu:'Depan',ujiair:'Depan',v291:'Wet box',v292:'Wet box',wbuji:'Wet box',wbpasang:'Wet box',kotakgh:'Wet box',laluankabel:'Semua',uji72:'Semua',siram:'Semua',growlight:'Semua',tukar:'Depan'}[k]; if(p) pandang(p); else if(ids.size) ke(ids); else pandang('Depan')};
 function cat(){if(step!=null){for(const o of P){const u=o.userData; u.lg??=LG(u); const k=LANGKAH[step].id, n=!u.pokok&&(u.lg===step||(k=='potong'&&/^G0[123]$/.test(u.id))); o.visible=n||(u.id=='Pokok pakchoy'?u.lg<=step&&step<ORD.v292||k=='hydro3'||k=='semaimelon':u.lg<=step); o.material=n?(u.mt.transparent?hotL:hot):u.mt} return lukis()}
  for(const o of P){const u=o.userData,k=mark&&mark.has(u.id); o.material=!mark?u.mt:k?(u.mt.transparent?hotL:hot):ghost; o.visible=(k||((!u.pokok||show.pokok)&&(!kulit.has(u.id)||show.kulit)))&&(!u.sorok||!!k)} lukis()}
-const PAN={Semua:[[-3800,-11200,3300],[-1980,-1000,850]],Kiri:[[-4700,-4700,2300],[-250,-1150,1050]],Depan:[[-3300,-6600,1900],[-250,-1150,1080]],Kanan:[[5300,-4600,2300],[0,-1100,1050]],Dalam:[[560,-2050,1650],[-480,-450,880]],Atas:[[-1500,-3300,8800],[-1500,-1150,0]],'Wet box':[[X(250),-3300,1150],[X(20),-100,640]]};
+const PAN={Semua:[[1700,-10300,3700],[-1150,-1000,900]],Kiri:[[-3500,-5000,2300],[-250,-1150,1050]],Depan:[[-3300,-6600,1900],[-250,-1150,1080]],Kanan:[[5300,-4600,2300],[0,-1100,1050]],Dalam:[[560,-2050,1650],[-480,-450,880]],Atas:[[-1500,-3300,8800],[-1500,-1150,0]],'Wet box':[[WX+2300,-2900,1250],[WX,-960,660]]};
 let gerak=null; const senyap=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function pergi(p,q){const f={p:cam.position.clone(),q:ct.target.clone(),a:p,b:q,t:performance.now()}; if(senyap){cam.position.copy(p);ct.target.copy(q);ct.update();return lukis()} gerak=f; lukis()}
 const lebar=()=>Math.max(1,1.18/cam.aspect);
@@ -292,7 +300,7 @@ function btn(){$('views').innerHTML=(mark&&step==null?'<button data-v="" aria-pr
  $('tog').innerHTML=[['kulit','Plastik + jaring'],['pokok','Pokok'],['ukur','Ukuran']].map(([k,n])=>`<button data-k="${k}" aria-pressed="${show[k]}">${n}</button>`).join('')}
 $('views').onclick=e=>{const b=e.target.closest('button'); if(!b) return; if(b.dataset.v) pandang(b.dataset.v); else{if(grp){grp='';chips();senarai()} pilih('')}};
 $('tog').onclick=e=>{const b=e.target.closest('button'); if(!b) return; show[b.dataset.k]=!show[b.dataset.k]; for(const d of dims) d.l.visible=show.ukur; cat(); btn()};
-for(const [a,b,t] of [[[-h,FO-450,10],[h,FO-450,10],'2743 mm (9 kaki)'],[[h+330,YF,10],[h+330,0,10],'2134 mm (7 kaki)'],[[-h-230,YF,0],[-h-230,YF,BT],'1990 mm'],[[h+330,YC,0],[h+330,YC,ZR],'2485 mm'],[[X(760),-420,10],[-h,-420,10],'2450 mm (8 kaki)']]){
+for(const [a,b,t] of [[[-h,FO-450,10],[h,FO-450,10],'2743 mm (9 kaki)'],[[h+330,YF,10],[h+330,0,10],'2134 mm (7 kaki)'],[[-h-230,YF,0],[-h-230,YF,BT],'1990 mm'],[[h+330,YC,0],[h+330,YC,ZR],'2485 mm'],[[WX,-1850,10],[-h,-1850,10],'2450 mm (8 kaki)']]){
  const l=new T3.Line(new T3.BufferGeometry().setFromPoints([V(...a),V(...b)]),new T3.LineBasicMaterial({color:0x16191a})); l.visible=false; sc.add(l); const e=document.createElement('div'); e.className='dim'; e.textContent=t; e.hidden=true; $('dims').append(e); dims.push({l,e,c:V((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2)})}
 const ray=new T3.Raycaster(); let dn=null; const cv=R.domElement;
 cv.onpointerdown=e=>{dn=[e.clientX,e.clientY]; gerak=null};
