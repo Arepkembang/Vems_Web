@@ -38,7 +38,7 @@ header{padding:14px 16px 10px}
 #mod{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;margin-top:12px}#mod button{min-height:46px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);font-weight:600;font-size:17px}#mod button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 body:not([data-mod=beli]) .beli,body:not([data-mod=pasang]) .pasang,body:not([data-mod=pelan]) .pelan{display:none!important}
 h1{font-size:29px;line-height:1.05;margin:0 0 6px;font-weight:700}
-header p{margin:0;color:var(--mute);font-size:15px}
+header p{margin:0;color:var(--mute);font-size:15px}#pt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#pt:empty{display:none}#pt a{display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border:1px solid var(--ink);border-radius:6px;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
 #bud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 #bud .num{font-size:21px;font-weight:700;line-height:1.1}#bud small{display:block;font-size:13px;color:var(--mute)}
 .m{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:5px 0 4px}.m i{display:block;height:100%;background:var(--ink)}.over .m i{background:var(--hot)}.over .num{color:var(--hot)}
@@ -73,7 +73,7 @@ h2{font-size:21px;line-height:1.15;margin:0;font-weight:700}
 .pl{list-style:none;margin:0;padding:0 16px}.pl li{display:flex;gap:14px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.pl b{white-space:nowrap;font-weight:600;color:var(--hot)}
 #st{padding:18px 16px;color:var(--mute);font-size:14px;margin:0}
 </style>
-<section id="p"><div id="list"><header><a href="./" style="color:inherit;font-weight:600">Balik ke VEMS</a><h1>V2 belakang rumah</h1><p><b>Greenhouse jangan beli lagi</b> selagi ukuran tapak belum sah dan Andy belum semak struktur. Kemas panel boleh mula sekarang.</p><div id="mod" role="group" aria-label="Pilih paparan"><button id="m-pelan">Pelan</button><button id="m-beli">Beli</button><button id="m-pasang">Cara pasang</button></div><div id="bud"></div><p id="pj" class="pasang" style="margin-top:12px"></p></header>
+<section id="p"><div id="list"><header><a href="./" style="color:inherit;font-weight:600">Balik ke VEMS</a><h1>V2 belakang rumah</h1><p>Wet box V3, panel yang ada dan greenhouse dalam satu design. <b>Belum lulus beli:</b> tunggu Arif OK bajet dan Andy semak struktur dengan elektrik.</p><p id="pt"></p><div id="mod" role="group" aria-label="Pilih paparan"><button id="m-pelan">Pelan</button><button id="m-beli">Beli</button><button id="m-pasang">Cara pasang</button></div><div id="bud"></div><p id="pj" class="pasang" style="margin-top:12px"></p></header>
 <div id="ctl" class="beli"><div id="chips" role="group" aria-label="Pilih bahagian"></div><div id="sus"><span>Susun ikut</span><button id="s-kedai" aria-pressed="true">Kedai</button><button id="s-kerja" aria-pressed="false">Kerja</button><button id="s-kosong" aria-pressed="false">Belum ada supplier</button></div></div>
 <div id="pelan" class="pelan"></div><div id="rows" class="beli"></div><div id="langkah" class="pasang"></div><p id="st"></p></div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
@@ -90,8 +90,8 @@ const rm=n=>'RM'+(Math.round(n*100)/100).toLocaleString('en-MY',{maximumFraction
 const KERJA={P:['Kemas panel','Boleh beli sekarang'],G:['Greenhouse','2 hingga 8 Jan, lepas Andy OK struktur'],H:['Pindah hydro','Sebelum 16 Jan'],F:['Siram 8 pokok','Lepas 31 Jan, kalau cahaya cukup untuk melon'],K:['Kuasa dan kabel greenhouse','Sekali dengan greenhouse'],W:['Wet box V3','Lepas 31 Jan, pasang 17 hingga 20 Feb'],L:['Grow light','Lepas 31 Jan, ikut data cahaya'],T:['Tanam','Pakchoy Januari. Melon, baja dan pen EC hujung Februari'],V:['Kipas dan termometer','Sekali dengan greenhouse']};
 const KEDAI={ae:['AliExpress','Satu troli setiap kali beli. Kebanyakan pos percuma lepas RM43'],kulim:['Kedai Kulim: besi, hardware, paip','Ambik sendiri, tiada pos. Minta potong besi ikut senarai'],edaran:['Edaran (KL)','Kabel, RCD, timer, gland dari satu kedai'],abi:['Abi Agro (Kangar)','WhatsApp 010-4454000, tanya pos'],shopee:['Shopee, satu kedai agro','Plastik UV dan jaring dari kedai yang sama'],ikea:['IKEA Batu Kawan','Ambik bila lalu']};
 // part kecik yang duduk sekali dengan part lain dalam 3D
-const IKUT={P03:['Panel PLC'],T01:['T02'],T04:['T02'],T05:['F10'],T06:['T02'],G07:['G01','G02','G03'],H05:['H01'],F05:['F04'],K08:['K07'],K13:['K07'],K01:['K07'],K06:['K05'],K10:['K07'],F06B:['F06'],F08B:['F08'],L03:['L02'],L01:['K03'],F08:['F08','F07']};
-const DALAM={P03:'Dalam panel ni.',T01:'Semai dalam tray ni.',T06:'Semai dalam tray ni.',T04:'Alat pegang, tak dipasang.',T05:'Gantung dekat pokok.',G07:'Cat semua rangka yang bertanda.',K08:'Duduk dalam kotak ni.',K13:'Duduk dalam kotak ni.',L03:'Belakang strip LED.',L01:'Sebelah timer.',H05:'Kat hujung dan sepanjang paip ni.',F05:'Kat hujung dan sambungan paip ni.'};
+const IKUT={P03:['Panel PLC'],T01:['T02'],T04:['T02'],T05:['F10'],T06:['T02'],G07:['G01','G02','G03'],G14:['G06'],H05:['H01'],F05:['F04'],F06B:['F06'],F08B:['F08'],F08:['F08','F07'],K06:['K05'],K08:['K07'],K13:['K07'],K09:['K10'],V02:['V01'],L03:['L02'],L05:['L04','L02'],W03:['W01'],W06:['W05'],W09:['W10'],W13:['W10'],W14:['W10'],W15:['W10']};
+const DALAM={P03:'Dalam panel ni.',T01:'Semai dalam tray ni.',T06:'Semai dalam tray ni.',T04:'Alat pegang, tak dipasang.',T05:'Gantung dekat pokok.',G07:'Cat semua rangka yang bertanda.',G14:'Kat pintu, belah dalam.',K06:'Kat hujung dan sepanjang conduit ni.',K08:'Duduk dalam kotak ni.',K09:'Kat bawah panel.',K13:'Dalam kotak ni, empat lagi kat panel.',V02:'Depan dan belakang kipas.',L03:'Belakang strip LED.',L05:'Hujung kabel ni.',W03:'Kat papan ni.',W06:'Kat sambungan paip ni.',W09:'Dalam wet box.',W13:'Duduk dalam kotak ni.',W14:'Duduk dalam kotak ni.',W15:'Duduk dalam kotak ni.',H05:'Kat hujung dan sepanjang paip ni.',F05:'Kat hujung dan sambungan paip ni.',F06B:'Sekali dengan dripper.',F08B:'Campur dalam cocopeat.'};
 const by=Object.fromEntries(BOM.map(b=>[b.pn,b])), S={}; let grp='', sus='kedai', sel='', mod='pelan', lk=0, kosongJa=false; const SUP={}, PS={};
 const jum=b=>b.q*b.h, st=pn=>S[pn]||{}, kos=b=>st(b.pn).beli&&st(b.pn).harga!=null?st(b.pn).harga:jum(b);
 function bajet(){
@@ -158,7 +158,7 @@ function tukarMod(m){mod=m; document.body.dataset.mod=m; for(const k of ['pelan'
 $('mod').onclick=e=>{const b=e.target.closest('button'); if(b) tukarMod(b.id.slice(2))};
 $('langkah').onclick=e=>{const p=e.target.closest('[data-part]'), b=e.target.closest('[data-i]'); if(p){tukarMod('beli'); return pilih(p.dataset.part)} if(b) langkah(+b.dataset.i)};
 $('langkah').onchange=async e=>{const i=e.target.dataset.l; if(i==null) return; const o={siap:e.target.checked,oleh:STORE.oleh,masa:new Date().toISOString()}; PS[LANGKAH[i].id]=o; papPasang(); papPelan(); try{await STORE.tulis('pasang',LANGKAH[i].id,o)}catch(x){$('st').textContent='Tak dapat simpan langkah. Cuba lagi.'}};
-chips(); senarai(); bajet(); papPasang(); papPelan(); tukarMod('pelan'); $('st').textContent=STORE.nota;
+chips(); senarai(); bajet(); papPasang(); papPelan(); tukarMod('pelan'); $('st').textContent=STORE.nota; if(STORE.boleh) $('pt').innerHTML=(PAKEJ.pautan||[]).filter(x=>/^https:\/\/claude\.ai\//.test(x.u)).map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.n)}</a>`).join('');
 const sedangTaip=()=>{const a=document.activeElement; return a&&a.closest?.('#rows form')&&[...a.closest('form').querySelectorAll('input')].some(x=>x.value)};
 STORE.pantau('beli',D=>{for(const k in S) delete S[k]; for(const [k,v] of D) if(by[k]) S[k]={beli:v.beli===true,harga:typeof v.harga=='number'?v.harga:null}; BOM.forEach(isi); bajet()});
 STORE.pantau('supplier',D=>{for(const k in SUP) delete SUP[k]; for(const [k,v] of D) if(by[v.pn]) SUP[k]={id:k,pn:v.pn,kedai:String(v.kedai||''),harga:typeof v.harga=='number'?v.harga:null,link:String(v.link||''),oleh:String(v.oleh||''),uid:v.uid}; if(kosongJa&&!sedangTaip()) senarai(); else{BOM.forEach(papSup); $('s-kosong').textContent='Belum ada supplier ('+BOM.filter(b=>!sup(b.pn).length&&!st(b.pn).beli).length+')'}});
@@ -167,14 +167,14 @@ STORE.pantau('pasang',D=>{for(const k in PS) delete PS[k]; for(const [k,v] of D)
 // ---------- 3D, ukuran dalam mm, sama nombor dengan rev D2 ----------
 if(!window.THREE||!THREE.OrbitControls) $('msg').textContent='3D tak dapat dibuka. Senarai kat bawah masih boleh pakai.';
 else try{
-const T3=THREE, L=2743,h=L/2,YB=-180,YF=-2134,YC=(YB+YF)/2,T=Math.tan(25*Math.PI/180),BT=1990,FO=YF-25,RO=YB+25,ZR=BT+27.6+(YC-FO)*T,YD=-1230,XT=-h-3500;
+const T3=THREE, L=2743,h=L/2,YB=-180,YF=-2134,YC=(YB+YF)/2,T=Math.tan(25*Math.PI/180),BT=1990,FO=YF-25,RO=YB+25,ZR=BT+27.6+(YC-FO)*T,YD=-1624,O=-h-3210,XT=O-300,X=x=>O+x;
 const zt=y=>ZR-Math.abs(y-YC)*T;
 const V=(x,y,z)=>new T3.Vector3(x/1000,z/1000,-y/1000);
 const R=new T3.WebGLRenderer({antialias:true,alpha:true}); R.setPixelRatio(Math.min(devicePixelRatio,2)); R.outputEncoding=T3.sRGBEncoding; $('v').prepend(R.domElement);
 const sc=new T3.Scene(), cam=new T3.PerspectiveCamera(38,1,.05,60), ct=new T3.OrbitControls(cam,R.domElement); ct.maxPolarAngle=Math.PI*.52; ct.minDistance=.6; ct.maxDistance=16;
 sc.add(new T3.HemisphereLight(0xffffff,0x8a857c,.9)); const sun=new T3.DirectionalLight(0xfff4e2,.95); sun.position.set(-4,7,6); sc.add(sun);
 const lin=c=>new T3.Color(c).convertSRGBToLinear(), M=(c,o={})=>new T3.MeshStandardMaterial({roughness:.65,...o,color:lin(c),emissive:lin(o.emissive||0)}), lut=(c,o)=>M(c,{transparent:true,opacity:o,side:T3.DoubleSide,depthWrite:false,roughness:.15});
-const m={blk:M(0x1d2022,{roughness:.45}),pvc:M(0xeef0ee),wall:M(0xe4e1da,{roughness:.95}),floor:M(0xb9b5ad,{roughness:.95}),film:lut(0xdff3ff,.24),net:lut(0x0c0f10,.42),slat:M(0x25292b),wood:M(0x9b5a30),bin:M(0xdfe0da),grey:M(0x8d9496),blok:M(0xa3a098),leaf:M(0x4f9a33,{side:T3.DoubleSide}),bag:M(0xf4f4ef),coco:M(0x5a3820),wire:M(0x9aa2a4,{metalness:.4}),bulb:M(0xffd58a,{emissive:0xffb84a,emissiveIntensity:.8}),glow:M(0xffffff,{emissive:0xffffff,emissiveIntensity:.7}),pipe:M(0x25292b),blue:M(0x2b6fc4),box:M(0xd4d7d6),skru:M(0xb9c0c2,{metalness:.5}),fan:M(0x3a3f41),merah:M(0xd0201a),kuning:M(0xf2c21a),foil:lut(0xc9d2d6,.55)};
+const m={blk:M(0x1d2022,{roughness:.45}),pvc:M(0xeef0ee),wall:M(0xe4e1da,{roughness:.95}),floor:M(0xb9b5ad,{roughness:.95}),film:lut(0xdff3ff,.24),net:lut(0x0c0f10,.42),slat:M(0x25292b),wood:M(0x9b5a30),bin:M(0xdfe0da),grey:M(0x8d9496),blok:M(0xa3a098),leaf:M(0x4f9a33,{side:T3.DoubleSide}),bag:M(0xf4f4ef),coco:M(0x5a3820),wire:M(0x9aa2a4,{metalness:.4}),bulb:M(0xffd58a,{emissive:0xffb84a,emissiveIntensity:.8}),glow:M(0xffffff,{emissive:0xffffff,emissiveIntensity:.7}),pipe:M(0x25292b),blue:M(0x2b6fc4),box:M(0xd4d7d6),skru:M(0xb9c0c2,{metalness:.5}),fan:M(0x3a3f41),merah:M(0xd0201a),kuning:M(0xf2c21a),foil:lut(0xc9d2d6,.55),teal:M(0x1fa3a3),oren:M(0xe6a01a),kotak:M(0x8fa3ac)};
 const hot=M(0xf04a0a,{emissive:0x7a1f00,emissiveIntensity:.55}), hotL=M(0xf04a0a,{transparent:true,opacity:.6,side:T3.DoubleSide,depthWrite:false,emissive:0x7a1f00}), ghost=M(0x5d676b,{transparent:true,opacity:.10,depthWrite:false,side:T3.DoubleSide});
 const P=[]; let id='',cut='';
 const add=(g,mt)=>{const o=new T3.Mesh(g,mt); o.userData={id,cut,mt}; if(id) P.push(o); sc.add(o); return o};
@@ -185,7 +185,7 @@ const line=(p,d,mt)=>{for(let i=0;i<p.length-1;i++){rod(p[i],p[i+1],d,mt); if(i)
 const quad=(p,mt)=>{const g=new T3.BufferGeometry(),v=p.map(q=>V(...q)),ix=[]; for(let i=1;i<p.length-1;i++) ix.push(0,i,i+1); g.setFromPoints(v); g.setIndex(ix); g.computeVertexNormals(); const o=add(g,mt); o.renderOrder=mt==m.net?1:2; return o};
 const bar=(x,y0,y1,z,s=25)=>box(x-s/2,y0,z-12.5,x+s/2,y1,z+12.5,m.blk);
 // tapak
-box(-6300,-3900,-60,1900,0,0,m.floor); box(-6300,0,-60,1900,110,2900,m.wall); box(XT-990,-2300,0,XT-880,0,2300,m.wall);
+box(-6300,-3900,-60,1900,0,0,m.floor); box(-6300,0,-60,1900,110,2900,m.wall); box(-5870,-1500,0,-5760,0,2300,m.wall);
 // G01
 id='G01'; for(const x of [-h+12.5,0,h-12.5]) for(const y of [YB-25,YF+25]){cut='Tiang, 1990 mm'; box(x-12.5,y-25,0,x+12.5,y+25,BT,m.blk)}
 cut='Beam tepi bumbung, 2743 mm'; box(-h,YB,BT-50,h,RO,BT,m.blk); box(-h,FO,BT-50,h,YF,BT,m.blk);
@@ -202,7 +202,7 @@ cut='Pintu tegak, 1850 mm'; for(const y of [YD+402.5,YD-402.5]) box(-h,y-12.5,60
 cut='Pengikat sudut, 450 mm'; for(const x of XT3) for(const [y,s] of [[YB-50,-1],[YF+50,1]]) rod([x,y,BT-330],[x,y+s*318,BT-12],22,m.blk,4);
 // G03
 id='G03'; cut='Rel bawah, 2743 mm'; box(-h,YF-12,18,h,YF,43,m.blk); box(-h,YB,18,h,YB+12,43,m.blk); cut='Rel tengah dinding, 2743 mm'; box(-h,YB,1188,h,YB+12,1213,m.blk); cut='Rel bawah hujung kanan, 1954 mm'; box(h,YF,18,h+12,YB,43,m.blk);
-cut='Rel tepi pintu, 610 mm'; for(const z of [30,735]) box(-h-12,YB-610,z-12,-h,YB,z+12,m.blk); cut='Rel tepi pintu, 460 mm'; for(const z of [30,735]) box(-h-12,YF,z-12,-h,YF+460,z+12,m.blk);
+cut='Rel tepi pintu, 1005 mm'; for(const z of [30,735]) box(-h-12,YB-1005,z-12,-h,YB,z+12,m.blk);
 cut='Grid tegak laman, 1250 mm'; for(const x of [-915.75,-455.75,455.75,915.75]) box(x-6,YF,725,x+6,YF+25,1975,m.blk);
 cut=''; id='G04'; for(const x of [-h+12.5,0,h-12.5]) for(const z of [735,BT-25]) for(const y of [FO-2,RO+2]) if(z>1000||y<YC) for(const d of [-7,7]) bola([x+d,y,z+d],13,m.skru); for(const y of [YB-670,YF+670,YB-25,YF+25]) for(const d of [-7,7]) bola([h+27,y+d,735+d],13,m.skru);
 // G05 plastik clear, G06 jaring
@@ -212,42 +212,63 @@ cut='Tingkap depan, 1.5 m plastik'; quad([[-h,FO-3,725],[h,FO-3,725],[h,FO-3,BT]
 id='G06'; cut='Hujung kanan + segi tiga'; quad([[h+28,YC,ZR-20],[h+28,YB,zt(YB)-10],[h+28,YB,20],[h+28,YF,20],[h+28,YF,zt(YF)-10]],m.net);
 cut='Dinding belakang'; quad([[-h,RO+3,20],[h,RO+3,20],[h,RO+3,BT],[-h,RO+3,BT]],m.net); cut='Belakang bilah pallet'; quad([[-h,YF+3,20],[h,YF+3,20],[h,YF+3,735],[-h,YF+3,735]],m.net);
 cut='Pintu'; quad([[-h+27,YD-402,60],[-h+27,YD+402,60],[-h+27,YD+402,1910],[-h+27,YD-402,1910]],m.net);
-cut='Segi tiga atas pintu'; quad([[-h-1,YC,ZR-20],[-h-1,YB,zt(YB)-10],[-h-1,YB,1960],[-h-1,YF,1960],[-h-1,YF,zt(YF)-10]],m.net); cut='Tepi pintu'; quad([[-h-1,YD+460,20],[-h-1,YB,20],[-h-1,YB,1960],[-h-1,YD+460,1960]],m.net); quad([[-h-1,YF,20],[-h-1,YD-460,20],[-h-1,YD-460,1960],[-h-1,YF,1960]],m.net);
+cut='Segi tiga atas pintu'; quad([[-h-1,YC,ZR-20],[-h-1,YB,zt(YB)-10],[-h-1,YB,1960],[-h-1,YF,1960],[-h-1,YF,zt(YF)-10]],m.net); cut='Tepi pintu'; quad([[-h-1,YD+460,20],[-h-1,YB,20],[-h-1,YB,1960],[-h-1,YD+460,1960]],m.net);
 cut='';
 id='G08'; for(const x of [-h+12.5,0,h-12.5]) for(const y of [YB-80,YF+80]){box(x-25,y-30,0,x+25,y+30,6,m.wire); box(x-25,y+(y<YC?-30:24),0,x+25,y+(y<YC?-24:30),50,m.wire); for(const d of x?[0]:[-13,13]) rod([x+d,y,0],[x+d,y,28],12,m.skru,6)}
 id='G09'; rod([30,YB-55,80],[h-40,YB-55,1900],8,m.wire,6); rod([h-45,YB-60,1930],[h-45,YF+60,80],8,m.wire,6); for(const p of [[700,YB-55,1000],[h-45,YC,1005]]) bola(p,34,m.wire);
 id='G10'; for(const z of [300,1650]) box(-h-6,YD+396,z-45,-h-1,YD+452,z+45,m.wire); box(-h-30,YD-450,960,-h-6,YD-390,1060,m.wire);
 id='G11'; for(const y of [FO-62,-88]) rod([-h-30,y,1935],[h+30,y,1935],105,m.slat,20); rod([h+10,FO-62,1890],[h+10,FO-62,40],40,m.slat);
-id='G12'; cut='Bilah, 720 mm'; for(let i=0;i<28;i++){const x=-h+46+i*(L-92)/27; box(x-44,FO-16,25,x+44,FO-1,745,m.slat)} for(let i=0;i<4;i++){const y=YD-510-i*(YD-510-YF-50)/3; box(-h-28,y-44,25,-h-13,y+44,745,m.slat)}
+id='G12'; cut='Bilah, 720 mm'; for(let i=0;i<28;i++){const x=-h+46+i*(L-92)/27; box(x-44,FO-16,25,x+44,FO-1,745,m.slat)}
 cut='Bangku'; for(const d of [76,172,268]) box(-h+350,FO-d-44,400,h-350,FO-d+44,418,m.wood); for(const x of [-h+450,h-450]) box(x-44,FO-307,0,x+44,FO-37,400,m.wood); cut='';
 id='G13'; {const seg=(a,b,n,sag)=>{const q=[]; for(let i=0;i<=n*2;i++){const t=i/(n*2); q.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t-sag*4*t*(1-t)])} for(let i=0;i<q.length-1;i++) rod(q[i],q[i+1],6,m.pipe,5); for(let i=1;i<q.length;i+=2) bola([q[i][0],q[i][1],q[i][2]-45],44,m.bulb)}; const e=1950; seg([-h,FO-122,e],[0,FO-122,e],6,60); seg([0,FO-122,e],[h,FO-122,e],6,60); for(const X of [-h-35,h+45]){seg([X,FO-20,zt(FO-20)],[X,YC,ZR-10],5,40); seg([X,YC,ZR-10],[X,RO+15,zt(RO+15)],5,40)}}
 // pindah hydro
-id='H01'; line([[-1055,-330,560],[-1255,-330,556],[XT+60,-330,505],[XT+60,-330,315]],46,m.pvc);
-id='H02'; line([[XT,-420,120],[XT,-420,420],[XT,-250,420],[-1200,-250,420],[-1200,-250,1420],[-1055,-250,1420]],26,m.blue);
-id='H03'; for(const p of [[-1255,-330,556],[XT+60,-330,505]]) bola(p,64,m.grey); for(const p of [[XT,-420,420],[XT,-250,420],[-1200,-250,420],[-1200,-250,1420]]) bola(p,42,m.grey); for(const x of [-2300,-3300]){rod([x-30,-330,540],[x+30,-330,540],70,m.grey); rod([x-24,-250,420],[x+24,-250,420],46,m.grey)}
-id='H04'; rod([XT+280,-250,420],[XT+390,-250,420],50,m.wood); 
-id='H06'; for(const x of [-960,0]) for(const y of [-320,-760]) box(x-95,y-95,0,x+95,y+95,150,m.blok); for(const x of [XT+350,XT+1300,-h-1150,-h-220]){box(x-95,-460,0,x+95,-70,60,m.blok); for(const y of [-150,-380]) box(x-12,y-12,60,x+12,y+12,440,m.blk); box(x-12,-405,395,x+12,-125,407,m.blk)}
-id='Rack hidroponik'; for(const x of [-960,0]) for(const y of [-268,-740]) rod([x,y,150],[x,y,1400],34,m.pvc); for(const z of [600,1010,1420]) for(let k=0;k<4;k++) rod([-1055,-290-135*k,z],[95,-290-135*k,z],76,m.pvc,18);
-id='Tangki 20 L + mini cell'; rod([XT,-420,0],[XT,-420,300],300,m.bin,32); id='Panel PLC'; box(XT-880,-1100,650,XT-690,-700,1150,m.grey); 
+const RX=-h+46, RT=[-317,-567,-817,-1067];
+id='H01'; line([[X(3316),-317,607],[X(3282),-317,606],[X(3282),-45,603],[X(3282),-45,388],[X(-290),-45,352],[X(-290),-150,350],[X(-290),-150,285]],42,m.teal);
+id='H02'; line([[X(-150),-45,225],[X(3340),-45,225],[X(3340),-45,1500],[X(3340),-317,1500],[X(3340),-317,1459]],27,m.blue);
+id='H03'; for(const p of [[X(3282),-317,606],[X(3282),-45,388],[X(-290),-45,352]]) bola(p,60,m.grey); for(const p of [[X(3340),-45,225],[X(3340),-45,1500],[X(3340),-317,1500]]) bola(p,42,m.grey); for(const x of [X(1100),X(2700)]){rod([x-30,-45,366+x*0],[x+30,-45,366],64,m.grey); rod([x-24,-45,225],[x+24,-45,225],46,m.grey)}
+id='H04'; rod([X(850),-45,225],[X(960),-45,225],50,m.wood);
+id='H06'; for(const x of [RX+110,RX+1110]) for(const y of [-315,-1069]) box(x-75,y-75,0,x+75,y+75,150,m.blok);
+id='Rack hidroponik'; for(const x of [RX+110,RX+1110]) for(const y of [-285,-1099]) rod([x,y,150],[x,y,1400],34,m.pvc); for(const z of [607,1017,1427]){for(const y of RT) rod([RX+60,y,z],[RX+1160,y,z],76,m.pvc,18); for(const x of [RX+110,RX+1110]) box(x-17,-1117,z-64,x+17,-267,z-38,m.pvc)}
+// dinding: wet box V3, dry box yang ada, kotak botol, Kotak GH
+id='Tangki 20 L + mini cell'; rod([XT,-170,0],[XT,-170,300],300,m.bin,32); id='Panel PLC'; box(X(460),-200,752,X(760),0,1152,m.grey); box(X(525),-206,880,X(695),-200,1000,m.slat);
+id='P02'; rod([X(760),-100,1080],[X(796),-100,1080],46,m.merah,20); box(X(760),-140,1040,X(768),-60,1120,m.kuning);
+id='P04'; {const o=rod([XT,-170,5],[XT,-170,290],322,m.foil,32); o.renderOrder=3}
+id='T02'; box(-3300,-1500,0,-2900,-1250,60,m.slat); box(-3290,-1490,60,-2910,-1260,75,m.coco); id='T03'; for(const [x,c] of [[X(980),m.blue],[X(1140),m.wood]]) rod([x,-260,0],[x,-260,260],140,c,20);
+id='W01'; box(X(-737),-25,520,X(-143),-10,940,m.pvc); box(X(-745),-190,400,X(-135),-10,515,m.pvc); box(X(-135),-235,5,X(45),-4,390,m.pvc);
+id='W02'; {const o=box(X(-721),-314,549,X(-159),-38,921,m.film); o.renderOrder=2}
+id='W04'; for(const x of [-635,-245]) rod([X(x),-100,533],[X(x),-100,720],114,m.pvc,22); rod([X(-635),-100,720],[X(-635),-100,800],50,m.slat);
+id='W05'; line([[X(-578),-100,640],[X(-302),-100,640]],50,m.wood); line([[X(-245),-100,720],[X(-245),-100,770],[X(-100),-100,770]],27,m.pvc); line([[X(-35),-100,770],[X(20),-100,770],[X(20),-100,700]],27,m.pvc); line([[X(20),-100,560],[X(20),-100,390]],27,m.pvc);
+id='W20'; for(const z of [600,665]) rod([X(20),-100,z-28],[X(20),-100,z+28],42,m.kuning,12);
+id='Valve drain + fill'; box(X(-480),-135,610,X(-400),-65,740,m.slat); box(X(-95),-130,745,X(-40),-70,840,m.bag);
+id='W11'; for(const x of [-560,-408]) box(X(x),-95,760,X(x+150),-25,860,m.box); id='W12'; for(const [x,c] of [[-520,m.leaf],[-450,m.merah],[-368,m.blue],[-298,m.kuning]]){rod([X(x),-96,810],[X(x),-108,810],52,c,18); line([[X(x+16),-100,790],[X(x+16),-100,520]],8,c)}
+id='W07'; for(const [x,c] of [[-350,m.blue],[-300,m.teal],[-245,m.leaf]]) rod([X(x),-130,250],[X(x),-110,530],32,c);
+id='W10'; box(X(-295),-140,962,X(-5),0,1152,m.box); id='W08'; for(let k=0;k<6;k++) rod([X(-279+19*k),-60,940],[X(-279+19*k),-60,962],14,m.slat,8);
+id='W21'; box(X(30),-40,790,X(425),0,850,m.pvc); box(X(395),-40,642,X(455),0,792,m.pvc);
+id='W16'; box(X(-140),-85,890,X(-55),-40,962,m.slat); box(X(490),-135,690,X(580),-95,752,m.slat);
+id='W17'; line([[X(-98),-62,890],[X(-40),-45,830],[X(35),-22,825]],16,m.pipe); line([[X(425),-22,642],[X(480),-70,625],[X(535),-115,690]],16,m.pipe);
+id='W18'; for(const x of [630,675]) rod([X(x),-115,735],[X(x),-115,752],16,m.blue,10); id='W19'; line([[X(-24),-50,962],[X(-10),-45,850],[X(35),-30,815]],8,m.blue); line([[X(425),-30,642],[X(500),-85,612],[X(630),-115,735]],8,m.blue);
+id='W22'; box(X(52),-385,0,X(452),-85,315,m.kotak); id='W23'; box(X(232),-393,235,X(272),-385,300,m.wire); rod([X(238),-398,232],[X(266),-398,232],30,m.kuning,12);
+id='K01'; box(X(514.5),-38,660,X(705.5),0,724,m.bag); id='L01'; box(X(514.5),-38,580,X(705.5),0,643,m.bag);
+id='K07'; box(X(510),-75,420,X(710),0,540,m.box); for(const x of [532,563,594,625,656,687]) rod([X(x),-32,404],[X(x),-32,420],16,m.slat,8);
+id='K10'; line([[X(720),-115,752],[X(738),-70,600],[X(738),-40,420],[X(687),-32,392],[X(687),-32,410]],9,m.kuning);
+id='K02'; box(X(560),-55,1290,X(620),0,1375,m.bag); id='K03'; box(X(660),-55,1290,X(715),0,1375,m.bag); id='K14'; line([[X(700),-20,692],[X(800),-20,692],[X(800),-20,1330],[X(715),-20,1330]],9,m.pipe); box(X(785),-34,960,X(815),0,1010,m.box);
+id='K05'; line([[X(742),-20,440],[X(742),-20,485],[X(3150),-20,485],[X(3150),-20,1885],[X(3630),-20,1885],[X(3630),-255,1885],[X(3630),-255,1835]],32,m.oren);
+id='K04'; line([[X(594),-32,404],[X(600),-32,370],[X(735),-22,385],[X(742),-20,440]],9,m.pipe); line([[X(3630),-255,1835],[X(3640),-250,1800],[X(3731),-239,1810]],9,m.pipe); id='L04'; line([[X(625),-32,404],[X(640),-32,378],[X(735),-24,395],[X(740),-20,440]],10,m.wire); line([[X(3630),-255,1835],[X(3560),-420,1500],[X(3500),-567,1385]],10,m.wire);
+id='K11'; box(X(3715),-260,1820,X(3825),-218,1880,m.slat); id='K12'; line([[X(3745),-239,1820],[X(3620),-300,1780],[X(3400),-305,1800]],8,m.pipe); rod([X(3540),-303,1788],[X(3480),-304,1793],20,m.slat,10); line([[X(3800),-239,1820],[X(3900),-239,1790],[X(4000),-239,1830]],8,m.pipe); rod([X(3880),-239,1796],[X(3930),-239,1800],20,m.slat,10);
+id='V01'; box(X(3360),-365,1735,X(3398),-245,1855,m.fan); rod([X(3356),-305,1795],[X(3402),-305,1795],104,m.wire,20); box(X(3368),-325,1855,X(3390),-285,1940,m.fan);
+id='L02'; for(const y of [-567,-817]) for(const z of [975,1385]) box(RX+110,y-20,z-8,RX+1110,y+20,z+6,m.glow);
 // siram
-id='P01'; line([[XT-690,-1050,700],[XT-640,-1050,700],[XT-640,-640,700],[XT-90,-640,700],[XT-90,-560,430]],14,m.pipe); box(XT-130,-590,350,XT-50,-520,430,m.slat); id='P02'; rod([XT-690,-880,1000],[XT-650,-880,1000],60,m.merah,20); box(XT-692,-930,950,XT-680,-830,1050,m.kuning);
-id='P04'; {const o=rod([XT,-420,5],[XT,-420,290],322,m.foil,32); o.renderOrder=3} id='T02'; box(-2350,-900,0,-1950,-650,60,m.slat); box(-2340,-890,60,-1960,-660,75,m.coco); id='T03'; for(const [y,c] of [[-560,m.blue],[-690,m.wood]]) rod([XT-560,y,0],[XT-560,y,260],150,c,20);
-id='K07'; box(XT-880,-1630,330,XT-690,-1210,630,m.box); id='F01'; box(XT-660,-1500,350,XT-560,-1300,450,m.slat); rod([XT-610,-1300,400],[XT-610,-1200,400],60,m.grey);
-id='F02'; rod([XT-610,-1120,330],[XT-610,-1120,460],80,m.blue); id='F12'; rod([XT-620,-960,470],[XT-600,-960,470],80,m.bag,20); id='F03'; box(XT-635,-820,375,XT-585,-770,425,m.wood);
-id='F04'; line([[XT-610,-1200,400],[XT-610,-125,400],[XT-610,-125,260],[1190,-125,260],[1190,-260,260],[1190,-260,470],[1190,-1930,470],[-860,-1930,470]],18,m.pipe); line([[XT-600,-155,300],[1230,-155,300],[1230,-290,300],[1230,-290,520],[1230,-1860,520]],18,m.pipe);
-const pos=[[-730,-1800],[-280,-1800],[170,-1800],[620,-1800],[1070,-1800],[1070,-1350],[1070,-900],[1070,-450]];
-for(const [x,y] of pos){id='F09'; rod([x,y,100],[x,y,125],320,m.grey,26); id='F07'; rod([x,y,125],[x,y,410],260,m.bag,26); id='F08'; rod([x,y,410],[x,y,416],236,m.coco,26); id='F06'; rod([x+60,y-40,400],[x+60,y-40,470],9,m.slat,6); rod(y==-1800&&x<1000?[x+60,y-40,465]:[x+60,y-40,465],y==-1800&&x<1000?[x+60,-1930,470]:[1190,y-40,470],6,m.slat,5); id='F10'; rod([x,y,420],[x,y,1980],4,m.bag,4)}
-id='F10'; rod([-h+40,-1800,1980],[h-40,-1800,1980],6,m.wire,5); rod([1070,YB-30,1980],[1070,YF+30,1980],6,m.wire,5);
+id='F01'; box(X(527),-8,87,X(677),0,187,m.slat); rod([X(536),-45,137],[X(626),-45,137],62,m.slat,18); box(X(626),-82,101,X(662),-10,173,m.blue); id='F02'; rod([X(760),-60,95],[X(760),-60,190],70,m.blue); id='F12'; rod([X(850),-66,185],[X(850),-54,185],60,m.bag,20); id='F03'; box(X(905),-82,115,X(945),-38,160,m.wood);
+id='F04'; line([[X(676),-60,137],[h-340,-60,137],[h-340,-300,137],[h-340,-300,440],[h-340,-1960,440]],16,m.pipe);
+const pos=[]; for(let k=0;k<4;k++) for(const s of [-150,150]) pos.push([h-340+s,-465-470*k]);
+for(const [x,y] of pos){id='F09'; rod([x,y,90],[x,y,116],290,m.grey,26); id='F07'; rod([x,y,116],[x,y,416],256,m.bag,26); id='F08'; rod([x,y,416],[x,y,422],234,m.coco,26); const q=x<h-340?70:-70; id='F06'; rod([x+q,y,405],[x+q,y,480],9,m.slat,6); rod([x+q,y,475],[h-340,y,440],6,m.slat,5); id='F10'; rod([x,y,425],[x,y,1980],4,m.bag,4)}
+id='F10'; for(const s of [-150,150]) rod([h-340+s,YB-30,1980],[h-340+s,YF+30,1980],6,m.wire,5);
 id='V03'; box(-30,YB-90,1250,30,YB-55,1370,m.bag);
-id='K04'; line([[XT-690,-1400,560],[XT-625,-1400,560],[XT-625,-1400,450]],12,m.pipe); id='K02'; box(XT-880,-560,300,XT-820,-480,390,m.bag);
-id='K03'; box(XT-880,-420,300,XT-810,-330,400,m.bag); id='K05'; line([[XT-850,-370,400],[XT-850,-110,400],[XT-850,-110,760],[-h-60,-110,760],[-h+40,-215,760],[-h+40,-215,1880],[-480,-215,1880],[-480,-420,1880]],20,m.wire);
-id='L02'; for(const y of [-420,-620]) for(const z of [1330,925,1880]) box(-1030,y-15,z-10,70,y+15,z+6,m.glow);
-id='V01'; {const k=rod([h-30,YC,2210],[h-10,YC,2210],300,m.fan,28); k.userData.sorok=1; const j=rod([h-34,YC,2210],[h-6,YC,2210],70,m.wire,16); j.userData.sorok=1}
 // pokok, sekadar hiasan
 {const g=new T3.BufferGeometry(); g.setFromPoints([[0,0,0],[.35,.25,.3],[0,.32,.55],[-.35,.25,.3],[0,.22,1]].map(a=>new T3.Vector3(...a))); g.setIndex([0,1,2,0,2,3,1,4,2,2,4,3]); g.computeVertexNormals();
  let s=7; const rnd=()=>(s=(s*16807)%2147483647)/2147483647, Q=[]; const o=new T3.Object3D();
  const d=(x,y,z,r,n)=>{for(let k=0;k<n;k++){o.position.copy(V(x,y,z)); o.rotation.set(0,k*2.4+rnd()*.5,0); const q=r*(.7+.4*rnd())/1000; o.scale.set(q,q,q); o.updateMatrix(); Q.push(o.matrix.clone())}};
- for(const z of [600,1010,1420]) for(let k=0;k<4;k++) for(let i=0;i<9;i++) d(-968+122*i,-290-135*k,z+34,88,7); for(const [x,y] of pos) for(let k=0;k<11;k++) d(x,y,520+k*128,165,2);
+ for(const z of [607,1017,1427]) for(const y of RT) for(let i=0;i<9;i++) d(RX+110+125*i,y,z+34,88,7); for(const [x,y] of pos) for(let k=0;k<11;k++) d(x,y,520+k*128,165,2);
  const nH=3*4*9*7; for(const [nm,q] of [['Pokok pakchoy',Q.slice(0,nH)],['Pokok melon',Q.slice(nH)]]){const I=new T3.InstancedMesh(g,m.leaf,q.length); q.forEach((a,i)=>I.setMatrixAt(i,a)); I.userData={id:nm,mt:m.leaf,pokok:1}; P.push(I); sc.add(I)}}
 
 // ---------- kawalan ----------
@@ -255,12 +276,12 @@ let mark=null, show={pokok:true,kulit:true,ukur:false}, dims=[], perlu=true; con
 const kulit=new Set(['G05','G06']);
 const ORD=Object.fromEntries(LANGKAH.map((l,i)=>[l.id,i]));
 const LG=u=>{const i=u.id,c=u.cut||'',o=k=>ORD[k]; if(i=='G02') return o(/pinggang laman/.test(c)?'dinding':/Tie|Pengikat/.test(c)?'tegak':/Bubung|Rafter|Klip/.test(c)?'kuda':/^Pintu/.test(c)?'tingkap':'hujung'); if(i=='G03') return o(/hujung kanan|tepi pintu/.test(c)?'hujung':'dinding'); if(i=='G05') return o(/Bumbung/.test(c)?'bumbung':'tingkap'); if(i=='G06') return o(/Dinding/.test(c)?'dinding':'tingkap');
- const k={G01:'dinding',G04:'dinding',G08:'anchor',G09:'hujung',G10:'tingkap',G11:'bumbung',G12:'tingkap',G13:'lampu',F11:'lampu','Rack hidroponik':'rack','Pokok pakchoy':'rack','Pokok melon':'tukar',P01:'rccb',P02:'estop',P04:'teduh',T02:'semai2',T03:'tukar'}[i]; if(k) return o(k); if(i[0]=='H') return o('paip'); if(i=='Tangki 20 L + mini cell'||i=='Panel PLC') return -1; return o(i[0]=='F'||i[0]=='E'?'siram':'growlight')};
+ const k={G01:'dinding',G04:'dinding',G08:'anchor',G09:'hujung',G10:'tingkap',G11:'bumbung',G12:'tingkap',G13:'lampu','Rack hidroponik':'rack','Pokok pakchoy':'rack','Pokok melon':'tukar',P01:'rccb',P02:'estop',P04:'teduh',T02:'semai2',T03:'tukar'}[i]; if(k) return o(k); if(i[0]=='H') return o('paip'); if(i=='Tangki 20 L + mini cell'||i=='Panel PLC') return -1; if(i=='Valve drain + fill') return o('wbuji'); const n=LANGKAH.findIndex(l=>l.part.includes(i)); return n<0?o('growlight'):n};
 let step=null; window.tandaLangkah=i=>{step=i; mark=null; cat(); btn(); if(i==null) return; const k=LANGKAH[i].id, ids=new Set(P.filter(o=>o.userData.lg===i&&!o.userData.pokok).map(o=>o.userData.id));
- const p={potong:'Depan',dinding:'Depan',tegak:'Depan',anchor:'Depan',hujung:'Kiri',kuda:'Depan',bumbung:'Depan',tingkap:'Kiri',lampu:'Depan',ujiair:'Depan',v291:'Tangki',v292:'Tangki',uji72:'Semua',siram:'Semua',growlight:'Semua',tukar:'Depan'}[k]; if(p) pandang(p); else if(ids.size) ke(ids); else pandang('Depan')};
+ const p={potong:'Depan',dinding:'Depan',tegak:'Depan',anchor:'Depan',hujung:'Kiri',kuda:'Depan',bumbung:'Depan',tingkap:'Kiri',lampu:'Depan',ujiair:'Depan',v291:'Wet box',v292:'Wet box',wbuji:'Wet box',wbpasang:'Wet box',kotakgh:'Wet box',laluankabel:'Semua',uji72:'Semua',siram:'Semua',growlight:'Semua',tukar:'Depan'}[k]; if(p) pandang(p); else if(ids.size) ke(ids); else pandang('Depan')};
 function cat(){if(step!=null){for(const o of P){const u=o.userData; u.lg??=LG(u); const k=LANGKAH[step].id, n=!u.pokok&&(u.lg===step||(k=='potong'&&/^G0[123]$/.test(u.id))); o.visible=n||(u.id=='Pokok pakchoy'?u.lg<=step&&step<ORD.v292||k=='hydro3'||k=='semaimelon':u.lg<=step); o.material=n?(u.mt.transparent?hotL:hot):u.mt} return lukis()}
  for(const o of P){const u=o.userData,k=mark&&mark.has(u.id); o.material=!mark?u.mt:k?(u.mt.transparent?hotL:hot):ghost; o.visible=(k||((!u.pokok||show.pokok)&&(!kulit.has(u.id)||show.kulit)))&&(!u.sorok||!!k)} lukis()}
-const PAN={Semua:[[-4600,-11800,3900],[-2200,-1000,800]],Kiri:[[-4700,-4700,2300],[-250,-1150,1050]],Depan:[[-3300,-6600,1900],[-250,-1150,1080]],Kanan:[[5300,-4600,2300],[0,-1100,1050]],Dalam:[[-250,-1500,1550],[-100,-300,1050]],Atas:[[-1500,-3300,8800],[-1500,-1150,0]],Tangki:[[XT+2300,-3500,1900],[XT-200,-650,480]]};
+const PAN={Semua:[[-3800,-11200,3300],[-1980,-1000,850]],Kiri:[[-4700,-4700,2300],[-250,-1150,1050]],Depan:[[-3300,-6600,1900],[-250,-1150,1080]],Kanan:[[5300,-4600,2300],[0,-1100,1050]],Dalam:[[560,-2050,1650],[-480,-450,880]],Atas:[[-1500,-3300,8800],[-1500,-1150,0]],'Wet box':[[X(250),-3300,1150],[X(20),-100,640]]};
 let gerak=null; const senyap=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function pergi(p,q){const f={p:cam.position.clone(),q:ct.target.clone(),a:p,b:q,t:performance.now()}; if(senyap){cam.position.copy(p);ct.target.copy(q);ct.update();return lukis()} gerak=f; lukis()}
 const lebar=()=>Math.max(1,1.18/cam.aspect);
@@ -271,7 +292,7 @@ function btn(){$('views').innerHTML=(mark&&step==null?'<button data-v="" aria-pr
  $('tog').innerHTML=[['kulit','Plastik + jaring'],['pokok','Pokok'],['ukur','Ukuran']].map(([k,n])=>`<button data-k="${k}" aria-pressed="${show[k]}">${n}</button>`).join('')}
 $('views').onclick=e=>{const b=e.target.closest('button'); if(!b) return; if(b.dataset.v) pandang(b.dataset.v); else{if(grp){grp='';chips();senarai()} pilih('')}};
 $('tog').onclick=e=>{const b=e.target.closest('button'); if(!b) return; show[b.dataset.k]=!show[b.dataset.k]; for(const d of dims) d.l.visible=show.ukur; cat(); btn()};
-for(const [a,b,t] of [[[-h,FO-450,10],[h,FO-450,10],'2743 mm (9 kaki)'],[[h+330,YF,10],[h+330,0,10],'2134 mm (7 kaki)'],[[-h-230,YF,0],[-h-230,YF,BT],'1990 mm'],[[h+330,YC,0],[h+330,YC,ZR],'2485 mm'],[[XT,-760,10],[-h,-760,10],'3500 mm, anggaran']]){
+for(const [a,b,t] of [[[-h,FO-450,10],[h,FO-450,10],'2743 mm (9 kaki)'],[[h+330,YF,10],[h+330,0,10],'2134 mm (7 kaki)'],[[-h-230,YF,0],[-h-230,YF,BT],'1990 mm'],[[h+330,YC,0],[h+330,YC,ZR],'2485 mm'],[[X(760),-420,10],[-h,-420,10],'2450 mm (8 kaki)']]){
  const l=new T3.Line(new T3.BufferGeometry().setFromPoints([V(...a),V(...b)]),new T3.LineBasicMaterial({color:0x16191a})); l.visible=false; sc.add(l); const e=document.createElement('div'); e.className='dim'; e.textContent=t; e.hidden=true; $('dims').append(e); dims.push({l,e,c:V((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2)})}
 const ray=new T3.Raycaster(); let dn=null; const cv=R.domElement;
 cv.onpointerdown=e=>{dn=[e.clientX,e.clientY]; gerak=null};
