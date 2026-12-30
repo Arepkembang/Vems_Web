@@ -187,6 +187,7 @@ main{order:2;width:100%}
 .sk .tn{font-weight:700;fill:var(--leaf)}
 .sk.tak,.lapuk{opacity:.55;filter:grayscale(1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ld-wa{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#0b6b57;color:#fff;font-weight:700;text-decoration:none}
 </style>
 <link rel="stylesheet" href="vems.css">
 <script src="centre.js"></script>
@@ -208,7 +209,7 @@ main{order:2;width:100%}
 <main>
 <div id="banner"></div>
 <div id="vx-sub"></div>
-<section class="tab vx" data-tab="utama" aria-label="Utama"><a href="greenhouse.html" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin:0 0 14px;text-decoration:none;color:inherit"><span><b>V2 belakang rumah</b><br><span class="mut">Wet box V3, greenhouse, senarai beli, cara pasang</span></span><span style="font-weight:700;color:var(--teal)">Buka</span></a><div id="pk-kad"></div><div id="vx-home"><p class="mut">Ringkasan belum dimuatkan. <a href="#projek">Buka tiket</a> atau <a href="#hmi">lihat HMI</a>.</p></div></section>
+<section class="tab vx" data-tab="utama" aria-label="Utama"><a href="greenhouse.html" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin:0 0 14px;text-decoration:none;color:inherit"><span><b>V2 belakang rumah</b><br><span class="mut">Wet box V3, greenhouse, senarai beli, cara pasang</span></span><span style="font-weight:700;color:var(--teal)">Buka</span></a><div id="ld-kad"></div><div id="pk-kad"></div><div id="vx-home"><p class="mut">Ringkasan belum dimuatkan. <a href="#projek">Buka tiket</a> atau <a href="#hmi">lihat HMI</a>.</p></div></section>
 <section class="tab vx" data-tab="ai" aria-label="Tanya AI">
 <div class="vx-head"><h1>Tanya AI</h1><span id="vx-pulse"></span></div>
 <div id="vx-noaccess" hidden>Ruang AI untuk admin sahaja.</div>
@@ -300,6 +301,10 @@ main{order:2;width:100%}
 <h2>Laporan mingguan</h2>
 <div id="l-isi"></div>
 </section>
+
+<section class="tab" data-tab="lead" aria-label="Lead WhatsApp">
+<div id="ld-isi"></div>
+</section>
 </main>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ov-t"><div class="dlg" id="dlg"></div></div>
@@ -337,7 +342,7 @@ kritikal:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.2 12.8l-1.4 1.4-2.8-2.
 info:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>',
 neutral:'<circle cx="12" cy="12" r="6"/>'};
 const chip=(lv,txt)=>'<span class="chip l-'+esc(lv)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(ICO[lv]||ICO.neutral)+'</svg>'+esc(txt==null?LBL[lv]:txt)+'</span>';
-const S={alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],cahaya:[],harian:[],pokok:[],pokok_nilai:[],pkam:null,pkset:null,pokok_semak:[]};
+const S={alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],cahaya:[],harian:[],pokok:[],pokok_nilai:[],pkam:null,pkset:null,pokok_semak:[],lead:[]};
 const U={fil:'Semua',v2m:'pro',got:0,db:undefined,admin:false,oleh:'Arif',uid:null,emel:'',rec:false,draf:{},topeng:{}};
 
 /* ---- toast + dialog ---- */
@@ -1086,6 +1091,28 @@ const renderLaporan=()=>R('l-isi',()=>{if(!S.trend.length)return kosong('Data be
 return '<div class="card"><div class="mut">'+esc(L.tgl)+'</div><table><tbody>'+L.R1.map(r=>'<tr><th scope="row">'+esc(r[0])+'</th><td style="white-space:normal">'+esc(r[1])+'</td></tr>').join('')+'</tbody></table></div>'+
 (L.pen?'<h3>Penemuan utama</h3>'+penCard(L.pen):'')+'<h3>Teks untuk WhatsApp</h3><pre class="wa" id="l-teks">'+esc(L.teks)+'</pre><button type="button" class="pri" data-act="salin">Salin teks</button>'});
 
+/* ---- lead WhatsApp (Frank): admin ja. App ni tak hantar mesej; dia buka WhatsApp dengan ayat siap, Arif tekan hantar ---- */
+const LDH={tunggu:'Tunggu jawapan',minat:'Minat',takminat:'Tak minat',takjawab:'Tak jawab'};
+const ldSusun=(a,b)=>String(a.hari).localeCompare(String(b.hari))||String(a.nama).localeCompare(String(b.nama));
+const ldBelum=()=>(S.lead||[]).filter(l=>!l.hantar&&!l.hasil&&pd(l.hari)&&pd(l.hari)<=today()).sort(ldSusun);
+const ldWa=l=>'https://wa.me/'+String(l.nombor||'').replace(/\D/g,'')+'?text='+encodeURIComponent(l.mesej||'');
+const ldKad=l=>'<div class="card"><b>'+esc(l.nama)+'</b><div class="mut">'+esc(l.tempat||'')+(l.hari?' · '+esc(dm(pd(l.hari))):'')+'</div>'+(l.kenapa?'<p style="margin:6px 0">'+esc(l.kenapa)+'</p>':'')+
+'<details><summary>Baca ayat</summary><p style="white-space:pre-wrap">'+esc(l.mesej)+'</p></details>'+
+'<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><a class="ld-wa" href="'+esc(ldWa(l))+'" target="_blank" rel="noopener noreferrer">Buka WhatsApp</a><button type="button" data-act="ldhantar" data-id="'+esc(l.id)+'">Dah hantar</button></div></div>';
+const ldSiap=l=>'<div class="card"><div class="row sp"><b>'+esc(l.nama)+'</b>'+chip(l.hasil==='minat'?'ok':l.hasil&&l.hasil!=='tunggu'?'neutral':'info',LDH[l.hasil]||LDH.tunggu)+'</div><div class="mut">'+(l.hantar?'Hantar '+esc(dm(new Date(l.hantar))):'')+'</div>'+(l.jawapan?'<p style="margin:6px 0">'+esc(l.jawapan)+'</p>':'')+
+'<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button type="button" data-act="ldcatat" data-id="'+esc(l.id)+'">Catat jawapan</button><a class="lnk" href="'+esc('https://wa.me/'+String(l.nombor||'').replace(/\D/g,''))+'" target="_blank" rel="noopener noreferrer">Buka chat</a></div></div>';
+const renderLead=()=>{const bl=ldBelum();
+R('ld-kad',()=>U.admin&&bl.length?'<a href="#lead" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin:0 0 14px;text-decoration:none;color:inherit"><span><b>'+bl.length+' lead nak WhatsApp</b><br><span class="mut">'+esc(bl.map(l=>l.nama).join(', '))+'</span></span><span style="font-weight:700;color:var(--teal)">Buka</span></a>':'');
+R('ld-isi',()=>{if(!U.admin)return kosong('Untuk admin sahaja');const s=S.lead||[];
+const nanti=s.filter(l=>!l.hantar&&!l.hasil&&pd(l.hari)&&pd(l.hari)>today()).sort(ldSusun),siap=s.filter(l=>l.hantar||l.hasil).sort((a,b)=>String(b.hantar||'').localeCompare(String(a.hantar||'')));
+return '<h2>Hari ni</h2>'+(bl.length?bl.map(ldKad).join(''):kosong('Takdak lead nak hantar hari ni'))+
+'<h2>Dah hantar</h2>'+(siap.length?siap.map(ldSiap).join(''):kosong('Belum ada'))+
+'<h2>Akan datang</h2>'+(nanti.length?'<div class="card">'+nanti.map(l=>'<div style="padding:4px 0">'+esc(dm(pd(l.hari)))+' · '+esc(l.nama)+' <span class="mut">'+esc(l.tempat||'')+'</span></div>').join('')+'</div>':kosong('Stok lead dah habis. Minta Frank tambah.'))})};
+const ldCari=id=>(S.lead||[]).find(l=>l.id===id);
+const ldCatat=id=>{const l=ldCari(id);if(!l)return;const h=l.hasil||'tunggu';
+showDlg('<h3 id="ov-t">'+esc(l.nama)+'</h3><label for="ld-hasil">Hasil</label><select id="ld-hasil">'+Object.keys(LDH).map(k=>'<option value="'+k+'"'+(k===h?' selected':'')+'>'+LDH[k]+'</option>').join('')+'</select><label for="ld-jawapan">Dia kata apa</label><textarea id="ld-jawapan" maxlength="500">'+esc(l.jawapan||'')+'</textarea><div class="row" style="margin-top:14px"><button type="button" class="pri" data-act="ldsimpan" data-id="'+esc(id)+'">Simpan</button><button type="button" data-act="ldbatal" data-id="'+esc(id)+'">Belum hantar lagi</button><button type="button" data-act="tutup">Tutup</button></div>')};
+const ldTulis=async(id,o)=>{const l=ldCari(id);if(!l||!U.db)return;await U.db.doc('lead/'+id).update(o);Object.assign(l,o);renderLead()};
+
 /* ---- notifikasi push ---- */
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 const iosBukanApp=()=>{try{return /iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
@@ -1115,7 +1142,7 @@ if(U.db&&!U.got){b.innerHTML='<div class="bnr ok">Tunggu data sampai…</div>'}
 else if(U.late&&!U.got){b.innerHTML='<div class="bnr">Data belum sampai.</div>'}
 else b.innerHTML='';
 const j=S.meta&&S.meta.dijana;$('sync').textContent='Data sampai '+(j?fm(j):'–')};
-const renderAll=()=>{try{renderBanner()}catch(e){}renderUtama();renderV2();renderProjek();renderHmi();renderAnalisis();try{renderCahaya()}catch(e){}try{renderLog()}catch(e){}try{renderPokok()}catch(e){}try{renderLapHarian()}catch(e){}try{renderV4()}catch(e){}renderLaporan();centre?.refresh()};
+const renderAll=()=>{try{renderBanner()}catch(e){}renderUtama();renderV2();renderProjek();renderHmi();renderAnalisis();try{renderCahaya()}catch(e){}try{renderLog()}catch(e){}try{renderPokok()}catch(e){}try{renderLapHarian()}catch(e){}try{renderV4()}catch(e){}renderLaporan();try{renderLead()}catch(e){}centre?.refresh()};
 let rt=0;const render=()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(renderAll)};
 
 /* ---- dialog tiket ---- */
@@ -1152,6 +1179,10 @@ else if(a==='balik')tunjukAuth('login');
 else if(a==='pasang'){if(bip){const p=bip;bip=null;$('btn-pasang').hidden=true;p.prompt()}}
 else if(a==='tutupios'){$('nota-ios').hidden=true;try{localStorage.setItem('vems-ios-nota','1')}catch(e){}}
 else if(a==='notif')await notifToggle();
+else if(a==='ldhantar'){await ldTulis(b.dataset.id,{hantar:new Date().toISOString(),hasil:'tunggu'});toast('Direkod: dah hantar')}
+else if(a==='ldcatat')ldCatat(b.dataset.id);
+else if(a==='ldsimpan'){const o={hasil:$('ld-hasil').value,jawapan:$('ld-jawapan').value.trim()};await ldTulis(b.dataset.id,o);closeDlg();toast('Jawapan disimpan')}
+else if(a==='ldbatal'){await ldTulis(b.dataset.id,{hantar:null,hasil:null,jawapan:''});closeDlg();toast('Balik ke belum hantar')}
 else if(a==='salin'){const t=LT;if(!t)return;try{await navigator.clipboard.writeText(t);toast('Teks disalin')}catch(e){toast('Tak dapat salin: tahan teks pastu salin sendiri')}}
 else if(a==='salin4'){if(!V4T)return;try{await navigator.clipboard.writeText(V4T);toast('Ringkasan disalin')}catch(e){toast('Tak dapat salin: tahan teks pastu salin sendiri')}}
 else if(a==='v4gol'){const e2=$(b.dataset.t);if(e2)e2.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -1186,7 +1217,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classL
 document.addEventListener('focusout',()=>setTimeout(()=>{if(U.logTunda)renderLog()},300));
 
 /* ---- route ---- */
-const ROUTES=['utama','ai','fail','kebun','pokok','v2','projek','hmi','analisis','laporan'];
+const ROUTES=['utama','ai','fail','kebun','pokok','v2','projek','hmi','analisis','laporan','lead'];
 const route=()=>{const r=(location.hash||'#utama').slice(1);const k=ROUTES.includes(r)?r:'utama';
 document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.dataset.tab===k));
 document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.r===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -1225,7 +1256,7 @@ tutup:()=>{mati=true;clearTimeout(tm);clearInterval(tv);document.removeEventList
 if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}Object.keys(LK).forEach(k=>delete LK[k]);Object.keys(LD).forEach(k=>delete LD[k])}}};
 
 /* ---- login / peranan ---- */
-const TULIS=['alminta','alya','splulus','spya','sptolak','tiketbaru','simpanbaru','lulus','tolak','st','komen','bukti','catsimpan','pksemak','pknotif'];
+const TULIS=['alminta','alya','splulus','spya','sptolak','tiketbaru','simpanbaru','lulus','tolak','st','komen','bukti','catsimpan','pksemak','pknotif','ldhantar','ldcatat','ldsimpan','ldbatal'];
 const cfg=window.VEMS_CONFIG||{};
 let sb=null,bip=null,tmKosong=0;
 const AB=$('auth-b');
@@ -1252,7 +1283,7 @@ if(error){amsg(rangkai(error)?'Tak dapat sambung. Cuba lagi.':'Tak dapat tukar: 
 U.rec=false;toast('Password dah ditukar');const r=await sb.auth.getSession();if(r.data&&r.data.session)masuk(r.data.session);else tunjukAuth('login')}})});
 
 const reset=()=>{centre?.stop();document.querySelector('.vx-account').open=false;if(U.db){try{U.db.tutup()}catch(e){}}U.db=undefined;U.got=0;U.late=false;U.uid=null;U.admin=false;
-Object.assign(S,{alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],kc:[],cahaya:[],harian:[],sp:null,pokok:[],pokok_nilai:[],pkam:null,pkset:null,pokok_semak:[]});
+Object.assign(S,{alarm:null,alsej:null,ack:null,meta:null,hmi:null,live:null,trend:[],kamera:[],tiket:[],milestone:[],keputusan:[],pelan:null,v1:null,v2:null,aktiviti:[],release:[],catatan:[],kc:[],cahaya:[],harian:[],sp:null,pokok:[],pokok_nilai:[],pkam:null,pkset:null,pokok_semak:[],lead:[]});
 U.draf={};U.topeng={};U.tiketLoaded=false;U.lapHari=null;U.cadHari=null;$('usr').textContent='';$('btn-notif').hidden=true;
 clearTimeout(tmKosong);closeDlg()};
 const keluarUi=()=>{reset();tunjukAuth('login')};
@@ -1277,7 +1308,7 @@ const sub=(ref,fn)=>{try{ref.onSnapshot(s=>{try{U.got++;fn(s)}catch(e){}render()
 const kol=(n,k)=>sub(db.collection(n),s=>{if(k==='tiket')U.tiketLoaded=true;S[k]=s.docs.map(d=>Object.assign({id:d.id},JSON.parse(JSON.stringify(d.data()||{}))))});
 const dok=(p,k)=>sub(db.doc(p),s=>{S[k]=s.exists?JSON.parse(JSON.stringify(s.data())):null});
 dok('meta/sync','meta');dok('hmi/snapshot','hmi');dok('hmi/live','live');dok('alarm/terkini','alarm');dok('alarm/sejarah','alsej');dok('perintah/alarm_ack','ack');dok('perintah/setpoint','sp');dok('pelan/semasa','pelan');dok('perjalanan/v1','v1');dok('v2/fasa','v2');dok('pokok_amaran/terkini','pkam');dok('pokok_amaran/tetapan','pkset');
-kol('trend','trend');kol('kamera','kamera');kol('tiket','tiket');kol('milestone','milestone');kol('keputusan','keputusan');kol('aktiviti','aktiviti');kol('release','release');kol('catatan','catatan');kol('cahaya','cahaya');kol('laporan_harian','harian');kol('keputusan_cadangan','kc');kol('pokok','pokok');kol('pokok_nilai','pokok_nilai');kol('pokok_semak','pokok_semak');
+kol('trend','trend');kol('kamera','kamera');kol('tiket','tiket');kol('milestone','milestone');kol('keputusan','keputusan');kol('aktiviti','aktiviti');kol('release','release');kol('catatan','catatan');kol('cahaya','cahaya');kol('laporan_harian','harian');kol('keputusan_cadangan','kc');kol('pokok','pokok');kol('pokok_nilai','pokok_nilai');kol('pokok_semak','pokok_semak');if(U.admin)kol('lead','lead');
 tmKosong=setTimeout(()=>{if(!U.got){U.late=true;renderBanner()}},10000)};
 
 /* ---- PWA ---- */
