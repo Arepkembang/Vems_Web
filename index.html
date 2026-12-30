@@ -918,7 +918,7 @@ const sMax=num(p.suhu_max),mnt=num(p.minit_suhu_bahaya),pH=p.auto_ph_jauh||{},pH
 const totAl=v4Jumlah(al.map(a=>a.minit)),ab_beza=(function(){const g=((d.air_baja||{}).guna_ab_ml)||null;if(!g||g.A==null||g.B==null||Math.max(g.A,g.B)<5)return 0;const r=g.A?g.B/g.A:9;return (r<0.8||r>1.25)?2:0})(),abG=((d.air_baja||{}).guna_ab_ml)||{};
 const lvS=sMax==null?'neutral':(sMax>=32||(mnt!=null&&mnt>=240))?'kritikal':sMax>=30?'amaran':'ok';
 const lvE=ada?v4Band(num(p.auto_ec_band_pct)):'neutral',lvP=ada?v4Teruk(v4Band(num(p.auto_ph_band_pct)),pHj!=null&&Math.abs(pHj)>=0.5?'amaran':'neutral'):'neutral';
-const pctH=num(ia.hilang_pct_isi),lvA=!ia.ada||pctH==null?'neutral':pctH>=30?'amaran':'ok';
+const pctH=num(ia.hilang_pct_isi),iau=ia.isi_auto||null,lvA=iau?(iau.tahap==='amaran'?'amaran':iau.tahap==='ok'?'ok':'neutral'):(!ia.ada||pctH==null?'neutral':'ok');
 const lvC=num(dl.dli_pokok)==null?'neutral':dl.tahap==='cukup'?'ok':'amaran';
 const lvY=num(p.n)==null?'neutral':num(p.alarm_akhir)>0?'kritikal':totAl>=30?'amaran':'ok';
 const lvK='neutral';
@@ -935,13 +935,14 @@ if(totAl>=10)F.push({lv:lvY,kad:'v4-sistem',apa:'Alarm PLC aktif '+fx(totAl,0)+'
 kenapa:'Punca '+BT+' dari laporan; kod 14 pernah = watchdog tahan pH (rujukan state projek).',kesan:'Masa alarm, dos AUTO boleh terhenti atau tertahan.',tindak:'Semak catatan alarm dan punca kod tu.'});
 if(ab_beza>=2)F.push({lv:'amaran',kad:'v4-ec',apa:'Baja A '+fx(abG.A,0)+' mL tapi B '+fx(abG.B,0)+' mL (kaunter PLC).',kenapa:'Sistem dos A dan B sama masa; beza besar bermaksud pam atau tiub salah satu tak keluar sama banyak.',
 kesan:'Nisbah A:B tak seimbang boleh ganggu keseimbangan nutrien.',tindak:'Semak pam dan tiub baja A dan B (sukat 30 s ke cawan).'});
-if(ia.ada&&pctH!=null&&pctH>=30){const s=num(ia.kadar_siang_l_j),m=num(ia.kadar_malam_l_j),dekat=s!=null&&m!=null&&m>0&&s/m<1.3;
-F.push({lv:'amaran',kad:'v4-air',apa:'Air hilang anggaran '+fx(ia.hilang_hari_l,1)+' L sehari ('+fx(pctH,0)+' % isi sistem); top-up '+(ia.isi_kali==null?'–':ia.isi_kali)+'×.',
+if(lvA==='amaran')F.push({lv:'amaran',kad:'v4-air',apa:iau.teks,kenapa:'PLC patut isi sendiri dalam AUTO.',kesan:'Kalau dibiar, pam boleh kering.',tindak:iau.tindak});
+else if(ia.ada&&pctH!=null&&pctH>=30){const s=num(ia.kadar_siang_l_j),m=num(ia.kadar_malam_l_j),dekat=s!=null&&m!=null&&m>0&&s/m<1.3;
+F.push({lv:'neutral',kad:'v4-air',apa:'Air hilang anggaran '+fx(ia.hilang_hari_l,1)+' L sehari ('+fx(pctH,0)+' % isi sistem); top-up '+(ia.isi_kali==null?'–':ia.isi_kali)+'×.',
 kenapa:'Siang '+fx(s,2)+' L/j, malam '+fx(m,2)+' L/j'+(dekat?': kadar siang hampir sama dengan malam, jadi bukan cahaya sahaja punca (data masih kurang)':'')+'. Keyakinan '+(ia.keyakinan||'–')+'.',
-kesan:'Paras turun cepat; tanpa top-up pam boleh kering.',tindak:'Pantau paras tangki dan top-up bila perlu.'})}
+kesan:'Paras turun, PLC isi balik sendiri dalam AUTO.',tindak:iau?'Takdak tindakan. '+iau.teks:'Takdak tindakan selagi AUTO.'})}
 if(ada)F.push({lv:lvE,kad:'v4-ec',apa:'EC AUTO purata '+fx(p.auto_ec_purata,2)+' mS/cm lawan sasaran '+fx(p.sasaran_ec,2)+'; '+fx(p.auto_ec_band_pct,0)+' % masa dalam band.',
 kenapa:ib.ada?'Imbangan EC×isipadu: '+(tafsirT[ib.tafsir]||BT)+' (air hilang '+fx(ib.frac_air_hilang_pct,1)+' % vs baja hilang '+fx(ib.frac_baja_hilang_pct,1)+' %, keyakinan '+(ib.keyakinan||'–')+').':'Imbangan baja '+BT+'.',
-kesan:lvE==='ok'?'Pokok dapat baja ikut sasaran.':'EC jauh dari sasaran: pokok kurang atau terlebih baja.',tindak:lvE==='ok'?'Takdak tindakan, kekal AUTO.':'Semak dos A/B dan top-up air.'});
+kesan:lvE==='ok'?'Pokok dapat baja ikut sasaran.':'EC jauh dari sasaran: pokok kurang atau terlebih baja.',tindak:lvE==='ok'?'Takdak tindakan, kekal AUTO.':'Semak dos A/B dan botol baja.'});
 F.sort((a,b)=>V4RANK.indexOf(b.lv)-V4RANK.indexOf(a.lv));const F5=F.slice(0,5);
 let lvAll=['kritikal','amaran','ok'].find(k=>F5.some(f=>f.lv===k))||'neutral';
 if(d.ringkasan&&V4KOD[d.ringkasan.status])lvAll=v4Teruk(lvAll,V4KOD[d.ringkasan.status]);
@@ -973,7 +974,7 @@ num(ia.r_radiasi)!=null?'Hubungan dengan radiasi: r '+esc(fx(ia.r_radiasi,2)):'B
 v4Trend(ia.hilang_hari_l,pia.hilang_hari_l,1,'L',null),'Keyakinan imbangan air: '+esc(ia.keyakinan||'–')]:['Imbangan air '+BT+': log paras belum cukup (perlu ≥ 4 jam tanpa isi / buang).'],
 ia.ada?v4Bar([['Siang',ia.kadar_siang_l_j],['Malam',ia.kadar_malam_l_j]],'L/j'):'',
 'Air hilang = pokok minum + sejat. Bila air hilang, garam baja tinggal dalam tangki dan EC naik.',[['v4-ec','Baja / EC'],['v4-cuaca','Cuaca']],
-lvA==='amaran'?'Pantau paras dan top-up. Jangan biar paras bawah min.':lvA==='ok'?'Takdak tindakan.':'Belum boleh tentukan: kumpul log paras lebih lama.',jwp('air').keyakinan));
+lvA==='amaran'?esc(iau.tindak):lvA==='ok'?'Takdak tindakan.'+(iau?' '+esc(iau.teks):''):'Belum boleh tentukan: kumpul log paras lebih lama.',jwp('air').keyakinan));
 kad.push(v4Kad('v4-ec','Baja / EC',lvE,num(p.ec_akhir)==null?'–':esc(fx(p.ec_akhir,2)),'mS/cm sekarang',[
 'Sasaran '+esc(fx(p.sasaran_ec,2))+' · purata AUTO '+esc(fx(p.auto_ec_purata,2))+' · dalam band '+esc(fx(p.auto_ec_band_pct,0))+' %',
 v4Trend(p.ec_purata,pp.ec_purata,2,'mS/cm',null),
@@ -982,7 +983,7 @@ dA.ml!=null||dB.ml!=null?'Baja '+esc(fx(dA.ml,0))+' mL A · '+esc(fx(dB.ml,0))+'
 ib.ada?'Imbangan EC × isipadu: air hilang '+esc(fx(ib.frac_air_hilang_pct,1))+' % vs baja hilang '+esc(fx(ib.frac_baja_hilang_pct,1))+' % → '+esc(tafsirT[ib.tafsir]||BT)+' (keyakinan '+esc(ib.keyakinan||'–')+')':'Imbangan baja '+BT],
 v4Spark(jm.map(x=>x.ec),num(p.sasaran_ec),'EC ikut jam (mS/cm), garis putus = sasaran'),
 'EC = kepekatan baja dalam air. Rendah: pokok lapar. Tinggi: akar boleh rosak. Air sejat naikkan EC, pokok serap dan top-up air turunkan EC.',[['v4-air','Air'],['v4-ph','pH'],['v4-suhu','Suhu air']],
-lvE==='ok'?'Takdak tindakan, kekal AUTO.':lvE==='neutral'?'Belum boleh tentukan: AUTO belum jalan hari ni.':'Semak dos A/B dan top-up air.',jwp('baja').keyakinan||ib.keyakinan));
+lvE==='ok'?'Takdak tindakan, kekal AUTO.':lvE==='neutral'?'Belum boleh tentukan: AUTO belum jalan hari ni.':'Semak dos A/B dan botol baja.',jwp('baja').keyakinan||ib.keyakinan));
 kad.push(v4Kad('v4-ph','pH',lvP,num(p.ph_akhir)==null?'–':esc(fx(p.ph_akhir,2)),'pH sekarang',[
 'Sasaran '+esc(fx(p.sasaran_ph,1))+' (rujukan Zaim) · purata AUTO '+esc(fx(p.auto_ph_purata,2))+' · dalam band '+esc(fx(p.auto_ph_band_pct,0))+' %',
 'Julat hari ni '+esc(fx(p.ph_min,2))+' – '+esc(fx(p.ph_max,2)),
@@ -1026,7 +1027,7 @@ if(totAl>=10)tambah(lvY==='kritikal'?'Kritikal':'Penting','Semak punca alarm '+a
 if(ab_beza>=2)tambah('Penting','Semak pam / tiub baja A dan B','Hari ni','Petani','A '+fx(abG.A,0)+' mL, B '+fx(abG.B,0)+' mL','v4-ec');
 const botolRendah=Object.keys(bk).filter(k=>num(bk[k])!=null&&num(bk[k])<300);
 if(botolRendah.length)tambah('Penting','Tukar / isi botol: '+botolRendah.join(', '),'Hari ni','Petani','Baki < 300 mL','v4-sistem');
-if(lvA==='amaran')tambah('Pantau','Pantau paras tangki dan top-up bila perlu','Setiap kali periksa','Petani','Air hilang ~'+fx(ia.hilang_hari_l,1)+' L ('+fx(pctH,0)+' % isi)','v4-air');
+if(lvA==='amaran')tambah('Penting',iau.tindak,'Hari ni','Petani',iau.teks,'v4-air');
 bbk.forEach(x=>tambah('Pantau','Lengkapkan data: '+x,'Bila boleh','Arif','Tanpa ni kesimpulan keyakinan rendah','v4-kualiti'));
 const KUMP=['Kritikal','Penting','Pantau'];
 /* ---- kualiti data ---- */
