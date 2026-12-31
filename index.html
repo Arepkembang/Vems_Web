@@ -1095,6 +1095,7 @@ return '<div class="card"><div class="mut">'+esc(L.tgl)+'</div><table><tbody>'+L
 const LDH={tunggu:'Tunggu jawapan',minat:'Minat',takminat:'Tak minat',takjawab:'Tak jawab'};
 const ldSusun=(a,b)=>String(a.hari).localeCompare(String(b.hari))||String(a.nama).localeCompare(String(b.nama));
 const ldBelum=()=>(S.lead||[]).filter(l=>!l.hantar&&!l.hasil&&pd(l.hari)&&pd(l.hari)<=today()).sort(ldSusun);
+const ldTunggu=()=>(S.lead||[]).filter(l=>l.hantar&&(!l.hasil||l.hasil==='tunggu')).length;
 const ldWa=l=>'https://wa.me/'+String(l.nombor||'').replace(/\D/g,'')+'?text='+encodeURIComponent(l.mesej||'');
 const ldKad=l=>'<div class="card"><b>'+esc(l.nama)+'</b><div class="mut">'+esc(l.tempat||'')+(l.hari?' · '+esc(dm(pd(l.hari))):'')+'</div>'+(l.kenapa?'<p style="margin:6px 0">'+esc(l.kenapa)+'</p>':'')+
 '<details><summary>Baca ayat</summary><p style="white-space:pre-wrap">'+esc(l.mesej)+'</p></details>'+
@@ -1102,7 +1103,7 @@ const ldKad=l=>'<div class="card"><b>'+esc(l.nama)+'</b><div class="mut">'+esc(l
 const ldSiap=l=>'<div class="card"><div class="row sp"><b>'+esc(l.nama)+'</b>'+chip(l.hasil==='minat'?'ok':l.hasil&&l.hasil!=='tunggu'?'neutral':'info',LDH[l.hasil]||LDH.tunggu)+'</div><div class="mut">'+(l.hantar?'Hantar '+esc(dm(new Date(l.hantar))):'')+'</div>'+(l.jawapan?'<p style="margin:6px 0">'+esc(l.jawapan)+'</p>':'')+
 '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button type="button" data-act="ldcatat" data-id="'+esc(l.id)+'">Catat jawapan</button><a class="lnk" href="'+esc('https://wa.me/'+String(l.nombor||'').replace(/\D/g,''))+'" target="_blank" rel="noopener noreferrer">Buka chat</a></div></div>';
 const renderLead=()=>{const bl=ldBelum();
-R('ld-kad',()=>U.admin&&bl.length?'<a href="#lead" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin:0 0 14px;text-decoration:none;color:inherit"><span><b>'+bl.length+' lead nak WhatsApp</b><br><span class="mut">'+esc(bl.map(l=>l.nama).join(', '))+'</span></span><span style="font-weight:700;color:var(--teal)">Buka</span></a>':'');
+R('ld-kad',()=>U.admin?'<a href="#lead" class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;margin:0 0 14px;text-decoration:none;color:inherit"><span><b>'+(bl.length?bl.length+' lead nak WhatsApp':'Lead WhatsApp')+'</b><br><span class="mut">'+(bl.length?esc(bl.map(l=>l.nama).join(', ')):'Takdak yang nak hantar hari ni')+(ldTunggu()?' · '+ldTunggu()+' tunggu jawapan':'')+'</span></span><span style="font-weight:700;color:var(--teal)">Buka</span></a>':'');
 R('ld-isi',()=>{if(!U.admin)return kosong('Untuk admin sahaja');const s=S.lead||[];
 const nanti=s.filter(l=>!l.hantar&&!l.hasil&&pd(l.hari)&&pd(l.hari)>today()).sort(ldSusun),siap=s.filter(l=>l.hantar||l.hasil).sort((a,b)=>String(b.hantar||'').localeCompare(String(a.hantar||'')));
 return '<h2>Hari ni</h2>'+(bl.length?bl.map(ldKad).join(''):kosong('Takdak lead nak hantar hari ni'))+
